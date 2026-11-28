@@ -1,0 +1,1567 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZenithQMS prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F5F9;--surface:#FFFFFF;--surface-2:#F8F9FC;--ink:#1A1F36;--ink-2:#596079;--line:#DDE1EB;
+  --brand:#2C3A8F;--brand-ink:#FFFFFF;--brand-soft:#E8EBF8;--side:#1D2564;--side-ink:#E7E9F7;--side-dim:#9FA6D6;
+  --amber:#C98F00;--amber-soft:#FFF3D1;--pass:#1C7F53;--pass-soft:#E2F3EA;--nc:#C0392E;--nc-soft:#FBE6E3;--na:#7C8197;
+  --phone:#1A1F36;
+  color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11142A;--surface:#1A1E38;--surface-2:#20253F;--ink:#E7E9F4;--ink-2:#A2A7C2;--line:#2F3557;
+  --brand:#97A3F2;--brand-ink:#11142A;--brand-soft:#262C55;--side:#0B0E22;--side-ink:#E7E9F7;--side-dim:#8D93BE;
+  --amber:#F0C24B;--amber-soft:#3A3117;--pass:#55C48F;--pass-soft:#16352A;--nc:#F17C70;--nc-soft:#3E1F1D;--na:#9298B2;
+  --phone:#05060F;color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#11142A;--surface:#1A1E38;--surface-2:#20253F;--ink:#E7E9F4;--ink-2:#A2A7C2;--line:#2F3557;
+  --brand:#97A3F2;--brand-ink:#11142A;--brand-soft:#262C55;--side:#0B0E22;--side-ink:#E7E9F7;--side-dim:#8D93BE;
+  --amber:#F0C24B;--amber-soft:#3A3117;--pass:#55C48F;--pass-soft:#16352A;--nc:#F17C70;--nc-soft:#3E1F1D;--na:#9298B2;
+  --phone:#05060F;color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 'Public Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+h1{font-size:26px;line-height:1.2;margin:0;font-weight:800;letter-spacing:-.01em}
+h2{font-size:16px;margin:0 0 12px;font-weight:700}
+h3{font-size:14px;margin:0 0 6px;font-weight:700}
+p{margin:0}
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100%}
+.side{background:var(--side);color:var(--side-ink);padding:22px 14px;position:sticky;top:env(safe-area-inset-top,0px);height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:2px}
+.mark{display:flex;align-items:baseline;gap:6px;padding:0 10px 4px;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.mark i{font-style:normal;color:#F0C24B}
+.mark-sub{padding:0 10px 22px;color:var(--side-dim);font-size:12px}
+.side a{display:flex;justify-content:space-between;align-items:center;color:var(--side-ink);text-decoration:none;padding:9px 10px;border-radius:7px;font-weight:500}
+.side a:hover{background:rgba(255,255,255,.07)}
+.side a[aria-current="page"]{background:rgba(255,255,255,.12);box-shadow:inset 3px 0 0 #F0C24B}
+.side a .count{font-size:12px;background:#F0C24B;color:#1A1F36;border-radius:999px;padding:0 7px;font-weight:700}
+.side .foot{margin-top:auto;padding:10px;color:var(--side-dim);font-size:12px;display:flex;flex-direction:column;gap:10px}
+.side .foot button{background:none;border:1px solid rgba(255,255,255,.25);color:var(--side-ink);border-radius:7px;padding:7px 10px;cursor:pointer;text-align:left}
+main{padding:30px 34px 60px;max-width:1240px;width:100%}
+.vh{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.vh p{color:var(--ink-2);margin-top:4px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:13px}
+.btn:hover{border-color:var(--ink-2)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.btn.warn{background:var(--amber-soft);border-color:var(--amber);color:var(--ink)}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line);white-space:nowrap}
+.tag.pass{background:var(--pass-soft);color:var(--pass);border-color:transparent}
+.tag.nc{background:var(--nc-soft);color:var(--nc);border-color:transparent}
+.tag.warn{background:var(--amber-soft);color:var(--ink);border-color:transparent}
+.tag.brand{background:var(--brand-soft);color:var(--brand);border-color:transparent}
+.muted{color:var(--ink-2)}
+.small{font-size:12px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--ink-2);padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto}
+.seg-ctl{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg-ctl button{border:0;background:var(--surface);padding:6px 12px;cursor:pointer;font-weight:600;font-size:12px}
+.seg-ctl button+button{border-left:1px solid var(--line)}
+.seg-ctl button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
+
+/* overview */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.kpi b{display:block;font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.kpi.alert{border-color:var(--nc);box-shadow:inset 0 3px 0 var(--nc)}
+.kpi.alert b{color:var(--nc)}
+.bar{display:grid;grid-template-columns:90px 1fr 28px;align-items:center;gap:10px;margin:9px 0}
+.bar .track{height:12px;background:var(--surface-2);border-radius:3px;overflow:hidden}
+.bar .fill{height:100%;background:var(--brand);border-radius:3px}
+.rowlink{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
+.rowlink:last-child{border-bottom:0}
+.rowlink:hover b{text-decoration:underline}
+.insight{margin-top:16px;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;border-color:var(--amber);background:var(--amber-soft)}
+.ai{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:var(--side);color:#F0C24B;font-weight:800;font-size:12px}
+
+/* audit */
+.rail{list-style:none;padding:0;margin:0 0 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.rail li{padding:12px 14px 12px;border-top:5px solid var(--line);background:var(--surface);border-radius:0 0 8px 8px;border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.rail li b{display:block;font-size:15px}
+.rail li span{font-size:12px;color:var(--ink-2)}
+.rail li strong{color:var(--ink)}
+.rail li.done{border-top-color:var(--pass)}
+.rail li.cur{border-top-color:var(--amber);background:var(--amber-soft)}
+.meta{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 20px}
+.meta dt{font-size:12px;color:var(--ink-2)}
+.meta dd{margin:0;font-weight:600}
+.pilot{display:flex;gap:12px;align-items:flex-start;border:1px dashed var(--amber);background:var(--amber-soft);border-radius:8px;padding:12px 14px;margin:16px 0}
+.score{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.log li{padding:6px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:52px 1fr;gap:10px;font-size:13px}
+.log{list-style:none;margin:0;padding:0}
+.log li:last-child{border-bottom:0}
+
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--line);gap:1px}
+.cal .dow{background:var(--surface-2);font-size:12px;color:var(--ink-2);padding:6px 8px;font-weight:600}
+.cal .day{background:var(--surface);min-height:84px;padding:6px 7px;font-size:12px}
+.cal .day.out{background:var(--surface-2)}
+.cal .day.today{box-shadow:inset 0 0 0 2px var(--amber)}
+.cal .chip{display:block;width:100%;text-align:left;margin-top:4px;padding:2px 6px;border-radius:5px;border:0;cursor:pointer;font-size:11px;font-weight:600;background:var(--brand-soft);color:var(--brand);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal .chip.done{background:var(--pass-soft);color:var(--pass)}
+.cal .chip.fu{background:var(--nc-soft);color:var(--nc)}
+.zones{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.form-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2);font-weight:600}
+input[type=text],input[type=date],select,textarea{border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:7px 9px;font-size:13px;color:var(--ink)}
+textarea{width:100%;resize:vertical;min-height:62px}
+
+/* auditor app */
+.mob{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:start}
+.phone{width:350px;height:700px;border:11px solid var(--phone);border-radius:40px;background:var(--surface);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 40px rgba(20,24,60,.18)}
+.p-status{display:flex;justify-content:space-between;padding:9px 18px 6px;font-size:12px;font-weight:700}
+.p-net{display:flex;align-items:center;gap:6px;padding:7px 14px;font-size:12px;font-weight:600;border:0;width:100%;cursor:pointer;text-align:left}
+.p-net.off{background:var(--amber-soft);color:var(--ink)}
+.p-net.on{background:var(--pass-soft);color:var(--pass)}
+.p-net .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.p-body{flex:1;overflow-y:auto;padding:14px 16px 18px;display:flex;flex-direction:column;gap:12px}
+.p-foot{padding:10px 14px 14px;border-top:1px solid var(--line);display:flex;gap:8px}
+.p-foot .btn{flex:1;justify-content:center;padding:11px}
+.prog{height:5px;background:var(--surface-2);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--brand);transition:width .25s}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.res button{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:12px 4px;font-weight:700;cursor:pointer}
+.res button[aria-pressed="true"].pass{background:var(--pass);border-color:var(--pass);color:#fff}
+.res button[aria-pressed="true"].nc{background:var(--nc);border-color:var(--nc);color:#fff}
+.res button[aria-pressed="true"].na{background:var(--na);border-color:var(--na);color:#fff}
+.geo{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface-2);font-size:12px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap}
+.thumb{width:54px;height:54px;border-radius:7px;background:repeating-linear-gradient(135deg,var(--brand-soft) 0 6px,var(--surface-2) 6px 12px);border:1px solid var(--line);display:flex;align-items:flex-end;justify-content:center;font-size:9px;color:var(--ink-2);padding-bottom:3px}
+.sugg{font-size:12px;border-left:3px solid var(--amber);background:var(--amber-soft);padding:7px 9px;border-radius:0 6px 6px 0}
+.queue{list-style:none;padding:0;margin:0}
+.queue li{display:grid;grid-template-columns:48px 1fr;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.queue li:last-child{border-bottom:0}
+
+/* findings */
+.fl{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:start}
+.flist{padding:6px 0}
+.fitem{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 16px;cursor:pointer}
+.fitem:last-child{border-bottom:0}
+.fitem[aria-current="true"]{background:var(--brand-soft);box-shadow:inset 3px 0 0 var(--brand)}
+.fitem .top{display:flex;justify-content:space-between;gap:8px;margin-bottom:3px}
+.act{border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:10px}
+.act-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+.issues{border:1px solid var(--amber);background:var(--amber-soft);border-radius:8px;padding:10px 14px;margin-top:12px}
+.issues ul{margin:6px 0 0;padding-left:18px}
+.ok{border:1px solid var(--pass);background:var(--pass-soft);border-radius:8px;padding:10px 14px;margin-top:12px;color:var(--ink)}
+.slameter{height:6px;background:var(--surface-2);border-radius:3px;overflow:hidden;margin-top:6px}
+.slameter i{display:block;height:100%}
+
+/* themes */
+.th{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.cprow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.cprow:last-child{border-bottom:0}
+.gauge{position:relative;height:14px;background:var(--surface-2);border-radius:4px;margin:12px 0 22px}
+.gauge i{position:absolute;inset:0 auto 0 0;border-radius:4px;transition:width .2s}
+.gauge .th70{position:absolute;top:-4px;bottom:-4px;left:70%;width:2px;background:var(--ink)}
+.gauge .th70::after{content:"70";position:absolute;top:20px;left:-7px;font-size:11px;color:var(--ink-2)}
+.pv{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:8px;font-weight:600;transition:all .2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:1000px){
+  .app{grid-template-columns:1fr}
+  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:12px;gap:4px}
+  .mark-sub,.side .foot{display:none}
+  .mark{width:100%;padding-bottom:6px}
+  main{padding:20px 16px 50px}
+  .kpis,.zones{grid-template-columns:1fr 1fr}
+  .grid2,.fl,.th,.mob{grid-template-columns:1fr}
+  .meta{grid-template-columns:1fr 1fr}
+  .rail{grid-template-columns:1fr 1fr}
+  .phone{width:100%;max-width:350px;margin:0 auto}
+  .insight{grid-template-columns:auto 1fr}
+  .insight .btn{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== Enterprise skin ===== */
+:root{--bg:#F3F5F8;--surface:#FFFFFF;--surface-2:#F5F7F9;--ink:#12344D;--ink-2:#5B6B7B;--line:#E3E8ED;--brand:#2C5CC5;--brand-ink:#FFFFFF;--brand-soft:#E6EEFC;--side:#1B2B3D;--num:#2C5CC5;--pass:#1E8E5A;--nc:#D1423A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1722;--surface:#17212E;--surface-2:#1D2937;--ink:#E6ECF2;--ink-2:#9AA9B8;--line:#263445;--brand:#7EA6F5;--brand-ink:#0F1722;--brand-soft:#1E3150;--side:#0A1119;--num:#8FB3FF;--pass:#55C48F;--nc:#F17C70}}
+:root[data-theme="dark"]{--bg:#0F1722;--surface:#17212E;--surface-2:#1D2937;--ink:#E6ECF2;--ink-2:#9AA9B8;--line:#263445;--brand:#7EA6F5;--brand-ink:#0F1722;--brand-soft:#1E3150;--side:#0A1119;--num:#8FB3FF;--pass:#55C48F;--nc:#F17C70}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--surface)}
+.app{grid-template-columns:64px minmax(0,1fr)}
+.nav-rail{background:var(--side);position:sticky;top:env(safe-area-inset-top,0px);height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:6px;z-index:20}
+.nav-rail .logo{width:44px;height:44px;border-radius:10px;background:#FFFFFF;display:grid;place-items:center;margin-bottom:16px;padding:4px}.nav-rail .logo img{display:block;width:36px;height:auto}
+.nav-rail a,.nav-rail button{position:relative;width:42px;height:42px;display:grid;place-items:center;border-radius:9px;color:#AFBCCB;background:none;border:0;cursor:pointer;text-decoration:none}
+.nav-rail a:hover,.nav-rail button:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-rail a[aria-current="page"]{background:rgba(110,149,232,.18);color:#fff;box-shadow:inset 0 0 0 1.5px #6E95E8}
+.nav-rail .tip{position:absolute;left:54px;top:50%;transform:translateY(-50%);background:#12344D;color:#fff;white-space:nowrap;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .12s}
+.nav-rail a:hover .tip,.nav-rail a:focus-visible .tip,.nav-rail button:hover .tip,.nav-rail button:focus-visible .tip{opacity:1}
+.nav-rail .bottom{margin-top:auto}
+.shell{display:flex;flex-direction:column;min-width:0}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 24px;height:60px}
+.tb-title{font-size:18px;font-weight:700;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-crumb{color:var(--ink-2);font-size:13px;white-space:nowrap}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.iconbtn{position:relative;width:38px;height:38px;display:grid;place-items:center;border-radius:8px;border:0;background:none;color:var(--ink-2);cursor:pointer;text-decoration:none}
+.iconbtn:hover{background:var(--surface-2);color:var(--ink)}
+.iconbtn .dotn{position:absolute;top:4px;right:3px;min-width:16px;height:16px;border-radius:8px;background:#E5484D;color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.avatar{width:34px;height:34px;border-radius:50%;background:#6B3FB8;color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.filterbar{display:flex;align-items:center;gap:4px;flex-wrap:wrap;background:var(--surface);border-bottom:1px solid var(--line);padding:8px 24px}
+.fchip{display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border-radius:7px;font-size:13px;color:var(--ink-2)}
+.fchip b{color:var(--ink);font-weight:600}
+.fchip select{border:0;background:transparent;font-weight:600;color:var(--ink);padding:0 2px;font-size:13px;cursor:pointer}
+.fsep{width:1px;height:22px;background:var(--line);margin:0 6px}
+.filterbar .btn{margin-left:auto}
+main{padding:20px 24px 50px;max-width:none}
+.dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(18,52,77,.05);min-width:0}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 20px;background:var(--surface-2);border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;min-height:46px}
+.card-h h2{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.card-h .link{font-size:13px;font-weight:600;color:var(--brand);text-decoration:none;background:none;border:0;cursor:pointer;padding:0}
+.card-b{padding:18px 20px 20px;flex:1}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:26px 20px}
+.metric{display:block;text-align:left;background:none;border:0;padding:0;color:inherit}
+.metric span{display:block;font-size:13px;color:var(--ink);min-height:20px}
+.metric b{display:block;font-size:28px;font-weight:600;margin-top:8px;letter-spacing:-.01em;line-height:1.15}
+button.metric{cursor:pointer}
+button.metric b{color:var(--num)}
+button.metric:hover span{text-decoration:underline}
+.metric.bad b{color:var(--nc)}
+.metric small{display:block;color:var(--ink-2);font-size:12px;margin-top:2px}
+.dbar{display:grid;grid-template-columns:96px 1fr 56px;align-items:center;gap:12px;margin:12px 0;font-size:13px}
+.dbar .t{height:10px;background:var(--surface-2);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.dbar .t i{display:block;height:100%;border-radius:6px}
+.dbar em{font-style:normal;color:var(--num);font-weight:600;text-align:right}
+.lrow{display:flex;align-items:center;gap:14px;padding:13px 0;border:0;border-bottom:1px solid var(--line);width:100%;background:none;text-align:left;cursor:pointer;color:inherit;text-decoration:none}
+.lrow:last-child{border-bottom:0}
+.lrow:hover .lt b{text-decoration:underline}
+.lrow .ic{width:36px;height:36px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;color:var(--ink-2);flex:none}
+.lrow .n{font-size:22px;font-weight:600;min-width:28px}
+.lrow .lt{min-width:0;flex:1}
+.lrow .chev{margin-left:auto;color:var(--ink-2);flex:none}
+.sdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:8px;vertical-align:middle}
+.mini{height:5px;background:var(--surface-2);border-radius:3px;overflow:hidden;margin-top:8px;max-width:120px}
+.mini i{display:block;height:100%}
+.gaugewrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:center}
+.empty{color:var(--ink-2);padding:6px 0}
+@media (max-width:1200px){.dash{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1000px){.app{grid-template-columns:64px minmax(0,1fr)}.nav-rail{position:sticky;height:calc(100vh - env(safe-area-inset-top,0px));flex-direction:column;flex-wrap:nowrap;padding:12px 0}main{padding:16px 14px 40px}.topbar,.filterbar{padding-left:14px;padding-right:14px}.tb-crumb{display:none}}
+@media (max-width:700px){.dash{grid-template-columns:1fr}.app{grid-template-columns:1fr}.nav-rail{position:static;height:auto;flex-direction:row;flex-wrap:wrap;justify-content:center;padding:8px}.nav-rail .logo{margin:0 8px 0 0}.nav-rail .bottom{margin:0}.nav-rail .tip{display:none}.topbar{top:env(safe-area-inset-top,0px)}.filterbar .btn{margin-left:0}}
+
+/* ===== Configuration ===== */
+.cfg{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}
+.cfg-obj{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 16px;cursor:pointer;color:inherit}
+.cfg-obj[aria-current="true"]{background:var(--brand-soft);box-shadow:inset 3px 0 0 var(--brand)}
+.cfg-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;padding:0 14px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{background:none;border:0;padding:12px 10px;font-weight:600;font-size:13px;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--brand);border-bottom-color:var(--brand)}
+.tcount{display:inline-block;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:0 7px;font-size:11px;color:var(--ink-2);margin-left:4px}
+.cfg-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.cfg-form{border:1px solid var(--brand);background:var(--brand-soft);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.cfg-form input[type=text],.cfg-form select{background:var(--surface)}
+code.api{font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--surface-2);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink-2)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-2)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1.4px solid;margin-right:5px;vertical-align:-2px}
+.rule{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px;background:var(--surface)}
+.rule.off{opacity:.6}
+.rule-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rule-line select,.rule-line input[type=text]{font-size:13px}
+.rule .days{width:56px}
+.kw{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
+.rule-sum{margin-top:8px}
+.switch{position:relative;display:inline-block;width:36px;height:20px;flex:none}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.switch span{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:background .15s}
+.switch span::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.switch input:checked+span{background:var(--pass)}
+.switch input:checked+span::after{transform:translateX(16px)}
+.switch input:focus-visible+span{outline:2px solid var(--amber);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pv-desk{border:1px solid var(--line);border-radius:8px;padding:18px 20px;background:var(--surface-2)}
+.pv-status{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 14px}
+.pv-form{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.pv-form.one{grid-template-columns:1fr}
+.pv-f{display:flex;flex-direction:column;gap:5px;min-width:0}
+.pv-f.wide{grid-column:1/-1}
+.pv-f input[type=text],.pv-f input[type=date],.pv-f select,.pv-f textarea{width:100%}
+.pv-f label.f{color:var(--ink);font-size:13px}
+.req{color:var(--nc)}
+.drop{border:1.5px dashed var(--line);border-radius:8px;padding:16px;text-align:center;color:var(--ink-2);font-size:13px;background:var(--surface)}
+@media (max-width:1000px){.cfg{grid-template-columns:1fr}}
+@media (max-width:700px){.pv-form{grid-template-columns:1fr}}
+
+/* ===== Schedule drawer ===== */
+.scrim{position:fixed;inset:0;background:rgba(10,18,30,.45);z-index:50}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(760px,100%);background:var(--surface);z-index:51;display:flex;flex-direction:column;box-shadow:-12px 0 32px rgba(10,18,30,.2);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.dr-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 24px;border-bottom:1px solid var(--line)}
+.dr-h h2{font-size:20px;margin:2px 0 0}
+.dr-b{flex:1;overflow-y:auto;padding:0 24px 24px;background:var(--bg)}
+.fs{background:var(--surface);border:1px solid var(--line);border-radius:6px;margin-top:16px}
+.fs-h{margin:0;padding:11px 18px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);background:var(--surface-2);border-bottom:1px solid var(--line);border-radius:6px 6px 0 0}
+.fs-b{padding:16px 18px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fld.wide{grid-column:1/-1}
+.fld>label{font-size:13px;font-weight:600;color:var(--ink)}
+.fld input,.fld select{width:100%;height:38px;padding:7px 10px;border-radius:6px;font-size:14px}
+.fld textarea{width:100%;padding:9px 10px;border-radius:6px;font-size:14px}
+.fld input:disabled,.fld select:disabled{background:var(--surface-2);color:var(--ink-2);cursor:not-allowed}
+.fld .hint{font-size:12px;color:var(--ink-2)}
+.fld.invalid input,.fld.invalid select{border-color:var(--nc);box-shadow:0 0 0 1px var(--nc)}
+.fld .err{font-size:12px;color:var(--nc);font-weight:600}
+.sitecard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:6px;margin-top:16px;background:var(--surface-2)}
+.sitecard div{padding:10px 14px;border-left:1px solid var(--line);min-width:0}
+.sitecard div:first-child{border-left:0}
+.sitecard span{display:block;font-size:12px;color:var(--ink-2)}
+.sitecard b{font-size:14px;font-weight:600}
+.callout{border:1px solid;border-radius:6px;padding:10px 14px;margin-top:16px;font-size:13px}
+.callout.ok{border-color:var(--pass);background:var(--pass-soft)}
+.callout.warn{border-color:var(--amber);background:var(--amber-soft)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0 0;font-size:14px;cursor:pointer}
+.chk input{margin-top:3px}
+.dr-f{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 24px;border-top:1px solid var(--line);background:var(--surface)}
+@media (max-width:700px){.fgrid{grid-template-columns:1fr}.sitecard{grid-template-columns:1fr 1fr}.sitecard div:nth-child(3){border-left:0}.sitecard div:nth-child(n+3){border-top:1px solid var(--line)}.dr-b,.dr-h,.dr-f{padding-left:16px;padding-right:16px}}
+
+/* ===== Schema explorer ===== */
+.cfg-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.sx{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;align-items:start}
+.sx-list{max-height:calc(100vh - 260px);overflow-y:auto;padding:6px 0}
+.sx-modh{display:flex;align-items:center;gap:8px;padding:10px 16px 4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.sx-modh i{width:8px;height:8px;border-radius:2px}
+.sx-item{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 16px 6px 32px;cursor:pointer;color:var(--ink);font-size:13px}
+.sx-item:hover{background:var(--surface-2)}
+.sx-item[aria-current="true"]{background:var(--brand-soft);color:var(--brand);font-weight:700;box-shadow:inset 3px 0 0 var(--brand)}
+.sx-node[role=button]{cursor:pointer}
+.sx-node[role=button]:hover rect:first-child,.sx-node[role=button]:focus-visible rect:first-child{stroke:var(--brand);stroke-width:1.8}
+.sx-node:focus{outline:none}
+.sx-legend{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2)}
+.sx-path{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sx-chip{border:1px solid var(--line);border-left:4px solid;background:var(--surface);border-radius:6px;padding:6px 10px;font-weight:600;font-size:13px;cursor:pointer;color:var(--ink)}
+.sx-chip:hover{border-color:var(--brand)}
+.sx-hop{display:inline-flex;flex-direction:column;align-items:center;gap:1px;padding:0 2px;position:relative}
+.sx-hop::before{content:"";width:100%;min-width:24px;height:0;border-top:1.5px solid var(--ink-2);order:2;margin:2px 0}
+.sx-hop code{order:1}.sx-hop span{order:3}
+.card-h .link{white-space:nowrap}
+@media (max-width:1000px){.sx{grid-template-columns:1fr}.sx-list{max-height:260px}}
+
+/* ===== Login ===== */
+[hidden]{display:none!important}
+button.avatar{border:0;cursor:pointer}
+.login{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.lg-brand{background:var(--side);color:#E7ECF4;padding:40px 56px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.lg-brand::after{content:"";position:absolute;right:-140px;bottom:-140px;width:420px;height:420px;border-radius:50%;border:60px solid rgba(110,149,232,.08);pointer-events:none}
+.lg-mark{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.lg-mark b{color:#F0C24B;font-weight:800}
+.lg-logo{width:48px;height:48px;border-radius:12px;background:#fff;display:grid;place-items:center;padding:5px}
+.lg-logo img{width:100%;height:auto;display:block}
+.lg-copy{margin:auto 0;max-width:460px;padding:40px 0}
+.lg-copy h1{font-size:36px;line-height:1.15;color:#fff}
+.lg-copy>p{margin-top:14px;color:#AFBCCB;font-size:16px}
+.lg-points{list-style:none;padding:0;margin:32px 0 0;display:flex;flex-direction:column;gap:16px}
+.lg-points li{padding-left:16px;border-left:3px solid #F0C24B}
+.lg-points b{display:block;color:#fff}
+.lg-points span{color:#AFBCCB;font-size:13px}
+.lg-foot{color:#8C9BAC;font-size:12px}
+.lg-main{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;background:var(--bg)}
+.lg-card{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:32px;box-shadow:0 8px 24px rgba(18,52,77,.06)}
+.lg-card h2{font-size:24px;margin:0 0 4px}
+.lg-sso{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.lg-btn{justify-content:center;height:42px;gap:10px;font-size:14px;width:100%}
+.lg-or{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--ink-2);font-size:12px}
+.lg-or::before,.lg-or::after{content:"";flex:1;border-top:1px solid var(--line)}
+.lg-row{display:flex;justify-content:space-between;align-items:baseline}
+.lg-row label{font-size:13px;font-weight:600}
+.lg .link,.lg-card .link{background:none;border:0;color:var(--brand);font-weight:600;font-size:13px;cursor:pointer;padding:0}
+.lg-pass{position:relative}
+.lg-pass input{padding-right:56px}
+.lg-pass .link{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
+.lg-err{margin-top:14px;border:1px solid var(--nc);background:var(--nc-soft);color:var(--ink);border-radius:6px;padding:9px 12px;font-size:13px}
+.lg-submit{width:100%;justify-content:center;height:44px;font-size:15px;margin-top:18px}
+.lg-demo{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;padding:12px 14px;border:1px dashed var(--line);border-radius:8px;font-size:12px;background:var(--surface-2)}
+.lg-legal{margin-top:18px;max-width:400px;text-align:center}
+@media (max-width:860px){.login{grid-template-columns:1fr}.lg-brand{padding:24px}.lg-copy{padding:20px 0 8px}.lg-copy h1{font-size:26px}.lg-points,.lg-foot{display:none}.lg-card{padding:24px}}
+</style>
+</head>
+<body>
+<div id="login" hidden></div>
+<div class="app" hidden>
+  <nav class="nav-rail" aria-label="Main">
+    <div class="logo" title="ZenithQMS"><img src="data:image/png;base64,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" alt="Zenith logo" width="34" height="33"></div>
+    <a href="#overview" aria-label="Overview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-4"/><path d="M4 19h16"/></svg><span class="tip">Overview</span></a>
+    <a href="#programs" aria-label="Audit programs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="tip">Audit programs</span></a>
+    <a href="#audit" aria-label="Audit detail"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h4"/></svg><span class="tip">Audit detail</span></a>
+    <a href="#auditor" aria-label="Auditor app"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg><span class="tip">Auditor app</span></a>
+    <a href="#findings" aria-label="Findings and CAPA"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg><span class="tip">Findings and CAPA</span></a>
+    <a href="#themes" aria-label="Audit themes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="tip">Audit themes</span></a>
+    <a class="bottom" href="#configure" aria-label="Configuration"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="tip">Configuration</span></a>
+    <button data-act="reset" aria-label="Reset demo data"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg><span class="tip">Reset demo data</span></button>
+  </nav>
+  <div class="shell">
+    <header class="topbar">
+      <h1 class="tb-title" id="tbTitle">Quality overview</h1><span class="tb-crumb" id="tbCrumb"></span>
+      <div class="tb-right">
+        <button class="btn" data-act="openSched">+ New audit</button>
+        <a class="iconbtn" href="#auditor" aria-label="Auditor app"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg></a>
+        <button class="iconbtn" data-act="bell" aria-label="NCs past SLA"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span class="dotn" id="bellN"></span></button>
+        <button class="avatar" data-act="signout" title="Senthil R. Click to sign out" aria-label="Sign out, Senthil R">SR</button>
+      </div>
+    </header>
+    <div id="filters"></div>
+    <main id="main"></main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const TODAY = '2026-11-24';
+const STAGES = [
+  ['Plan', ['Plan', 'Program approval']],
+  ['Execute', ['Scheduled', 'Confirmed', 'In progress']],
+  ['Report', ['Finding approval', 'Respond', 'Response approval']],
+  ['Close', ['Implement', 'Implementation approval', 'Ready for closure', 'Closed']]
+];
+const FN = { Infra: 'Facilities', Process: 'Operations', Security: 'Security', Safety: 'EHS', '5S': 'Operations' };
+const FNS = ['Facilities', 'Operations', 'Security', 'EHS', 'IT', 'Quality'];
+const VAGUE = /^(test|tdy|na|n\/a|ok|done|fixed|tbd|nil|-+|\.+|asdf|xyz|hdgfyh|utfyt|tfy)$/i;
+
+function seed() {
+  return {
+    v: 1, version: 3, clock: 640,
+    rules: {
+      Major: { days: 7, actions: ['Containment', 'Investigation', 'Corrective action'] },
+      Minor: { days: 14, actions: ['Investigation'] }
+    },
+    theme: { name: 'Material handling: hub and RC', cps: [
+      { id: 'cp1', area: 'Infra', title: 'Working pallets available for the hub’s load', aspect: 'Pallet availability', impact: 'Critical to experience', method: 'Count working pallets against the average load of the last 7 days. Include LM trolleys. Mark NC if the hub is short.', w: 2 },
+      { id: 'cp2', area: 'Infra', title: 'Dock level with line-haul and beat vehicles', aspect: 'Dock availability', impact: 'Critical to experience', method: 'Check live or on CCTV with both vehicles placed. Note the dock height in remarks.', w: 2 },
+      { id: 'cp3', area: 'Process', title: 'Laptops packed in corrugated box with bubble wrap at RC inbound', aspect: 'RC inbound', impact: 'Critical to experience', method: 'Observe in person, or on camera for the past 7 days. Capture images with camera number, time and date.', w: 2 },
+      { id: 'cp4', area: 'Security', title: 'PV operators place products in the right pass/fail totes', aspect: 'RC PV station', impact: 'Critical to experience', method: 'Observe at the PV station. Mark NC if items are thrown or placed in the wrong tote.', w: 2 },
+      { id: 'cp5', area: 'Safety', title: 'Fire extinguishers carry a current inspection tag', aspect: 'Fire safety', impact: 'Critical to safety', method: 'Check every extinguisher on the floor plan.', w: 2 },
+      { id: 'cp6', area: 'Infra', title: 'LM trolleys in working condition', aspect: 'Trolley condition', impact: 'Good to have', method: 'Sample 10 trolleys at random.', w: 0.5 },
+      { id: 'cp7', area: '5S', title: 'Aisles clear and floor markings visible', aspect: 'Floor discipline', impact: 'Good to have', method: 'Walk the main aisle and staging lanes.', w: 0.5 },
+      { id: 'cp8', area: '5S', title: 'Housekeeping log updated for the current shift', aspect: 'Housekeeping', impact: 'Good to have', method: 'Check the latest log entry against shift start.', w: 0.25 }
+    ]},
+    pilots: [{ id: 'PDR-20431', type: 'PDR', site: 'Hoskote RC', cp: 'cp3', title: 'Trial: shrink wrap instead of bubble wrap for laptops at RC inbound', until: '2026-12-15' }],
+    audits: [
+      { id: 'AUD-718986', title: 'Material handling', site: 'Hoskote RC', zone: 'South', auditor: 'Yugantar L. Raut', date: '2026-11-24', stage: 'In progress', score: null, results: {}, log: [{ t: '09:58', m: 'Audit initiated from November South program.' }] },
+      { id: 'AUD-718990', title: 'Material handling', site: 'Malur Hub', zone: 'South', auditor: 'Priya N.', date: '2026-11-26', stage: 'Confirmed', score: null, results: {}, log: [] },
+      { id: 'AUD-718402', title: 'Material handling', site: 'Medchal Hub', zone: 'South', auditor: 'Arjun S.', date: '2026-11-12', stage: 'Respond', score: 64, results: {}, log: [{ t: '16:20', m: 'Audit synced. Score 64. 2 NCs raised as findings.' }, { t: '16:20', m: 'Score below 70. Follow-up AUD-719001 scheduled for 27 Nov.' }] },
+      { id: 'AUD-719001', title: 'Follow-up: material handling', site: 'Medchal Hub', zone: 'South', auditor: 'Arjun S.', date: '2026-11-27', stage: 'Scheduled', score: null, results: {}, log: [], followOf: 'AUD-718402' },
+      { id: 'AUD-718991', title: 'Material handling', site: 'Kolar Hub', zone: 'South', auditor: 'Priya N.', date: '2026-11-18', stage: 'Ready for closure', score: 81, results: {}, log: [] },
+      { id: 'AUD-718455', title: 'Material handling', site: 'Farukhnagar Hub', zone: 'North', auditor: 'Ritika M.', date: '2026-11-14', stage: 'Response approval', score: 72, results: {}, log: [] },
+      { id: 'AUD-718377', title: 'Material handling', site: 'Ulubaria RC', zone: 'East', auditor: 'Sourav D.', date: '2026-11-06', stage: 'Closed', score: 88, results: {}, log: [] },
+      { id: 'AUD-719004', title: 'Material handling', site: 'Bhiwandi Hub', zone: 'West', auditor: 'Neha K.', date: '2026-11-28', stage: 'Scheduled', score: null, results: {}, log: [] }
+    ],
+    findings: [
+      { id: 'F-868101', audit: 'AUD-718402', cp: 'cp4', cpTitle: 'PV operators place products in the right pass/fail totes', area: 'Security', site: 'Medchal Hub', fn: 'Security', type: 'Major', obs: 'Two PV operators placed failed items in pass totes during the 11:00 wave.', raised: '2026-11-19', due: '2026-11-26', rootCause: 'test', photos: 2, closed: false,
+        actions: [{ name: 'Containment', text: '', status: 'open', note: '' }, { name: 'Investigation', text: 'tdy', status: 'submitted', note: '' }, { name: 'Corrective action', text: '', status: 'open', note: '' }] },
+      { id: 'F-868097', audit: 'AUD-718402', cp: 'cp2', cpTitle: 'Dock level with line-haul and beat vehicles', area: 'Infra', site: 'Medchal Hub', fn: 'Facilities', type: 'Minor', obs: 'Dock 3 sits about 8 cm above the beat vehicle bed and has no leveller.', raised: '2026-11-08', due: '2026-11-22', rootCause: '', photos: 1, closed: false,
+        actions: [{ name: 'Investigation', text: '', status: 'open', note: '' }] },
+      { id: 'F-868112', audit: 'AUD-718455', cp: 'cp5', cpTitle: 'Fire extinguishers carry a current inspection tag', area: 'Safety', site: 'Farukhnagar Hub', fn: 'EHS', type: 'Major', obs: 'Three extinguishers near dock 2 had tags that expired in October.', raised: '2026-11-15', due: '2026-11-22', rootCause: 'The monthly fire safety walk was skipped in October because the EHS lead post was vacant and no backup owner was named.', photos: 3, closed: false,
+        actions: [{ name: 'Containment', text: 'Replaced the three extinguishers from store on 16 Nov and logged their serial numbers.', status: 'submitted', note: '' }, { name: 'Investigation', text: 'Reviewed EHS walk records from August to November; only October was missed.', status: 'submitted', note: '' }, { name: 'Corrective action', text: 'Named a backup EHS owner per shift and added the walk to the shift-start checklist from 25 Nov.', status: 'submitted', note: '' }] },
+      { id: 'F-868095', audit: 'AUD-718455', cp: 'cp1', cpTitle: 'Working pallets available for the hub’s load', area: 'Infra', site: 'Farukhnagar Hub', fn: 'Facilities', type: 'Major', obs: 'Hub was short by 14 working pallets against last week’s average load.', raised: '2026-11-14', due: '2026-11-21', rootCause: '', photos: 2, closed: false,
+        actions: [{ name: 'Containment', text: '', status: 'open', note: '' }, { name: 'Investigation', text: '', status: 'open', note: '' }, { name: 'Corrective action', text: '', status: 'open', note: '' }] },
+      { id: 'F-868090', audit: 'AUD-718377', cp: 'cp7', cpTitle: 'Aisles clear and floor markings visible', area: '5S', site: 'Ulubaria RC', fn: 'Operations', type: 'Minor', obs: 'Staging lane 4 markings worn out.', raised: '2026-11-06', due: '2026-11-20', rootCause: 'Floor paint was not on the quarterly maintenance plan after the lane layout changed in August.', photos: 1, closed: true,
+        actions: [{ name: 'Investigation', text: 'Checked the maintenance plan; lane 4 was added in August and missed. Repainted on 12 Nov.', status: 'approved', note: '' }] }
+    ],
+    nextF: 868201, nextA: 719010,
+    mob: { screen: 'checkin', idx: 0, offline: true, queue: [], pending: false, result: null },
+    preview: {},
+    sel: { audit: 'AUD-718986', finding: 'F-868101' },
+    ui: { role: 'auditee', check: null, fTab: 'open' }
+  };
+}
+
+let S;
+try { S = JSON.parse(localStorage.getItem('zqms-v1')) || seed(); } catch (e) { S = seed(); }
+if (!S || S.v !== 1) S = seed();
+function save() { try { localStorage.setItem('zqms-v1', JSON.stringify(S)); } catch (e) {} }
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const addDays = (d, n) => { const x = new Date(d + 'T00:00:00'); x.setDate(x.getDate() + n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+const daysTo = d => Math.round((new Date(d + 'T00:00:00') - new Date(TODAY + 'T00:00:00')) / 864e5);
+const tick = () => { S.clock += 2; const h = Math.floor(S.clock / 60), m = S.clock % 60; return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); };
+const audit = id => S.audits.find(a => a.id === id);
+const finding = id => S.findings.find(f => f.id === id);
+const weightLabel = w => w >= 2 ? 'Critical, weight ' + w : 'Good to have, weight ' + w;
+
+function scoreOf(results) {
+  let tot = 0, got = 0;
+  S.theme.cps.forEach(c => { const r = results[c.id]; if (!r || !r.r || r.r === 'na') return; tot += c.w; if (r.r === 'pass') got += c.w; });
+  return tot ? Math.round(got / tot * 100) : null;
+}
+function fStatus(f) {
+  if (f.closed) return 'Closed';
+  if (f.actions.some(a => a.status === 'rejected')) return 'Returned';
+  if (f.actions.every(a => a.status === 'submitted' || a.status === 'approved') && f.actions.some(a => a.status === 'submitted')) return 'Awaiting review';
+  return 'Open';
+}
+const overdue = f => !f.closed && daysTo(f.due) < 0;
+function slaTag(f) {
+  if (f.closed) return '<span class="tag pass">Closed</span>';
+  const d = daysTo(f.due);
+  if (d < 0) return `<span class="tag nc">${-d} day${d === -1 ? '' : 's'} past SLA</span>`;
+  if (d === 0) return '<span class="tag warn">Due today</span>';
+  return `<span class="tag ${d <= 2 ? 'warn' : ''}">${d} day${d === 1 ? '' : 's'} left</span>`;
+}
+function statusTag(s) {
+  const cls = { Closed: 'pass', Returned: 'nc', 'Awaiting review': 'brand', Open: '' }[s] || '';
+  return `<span class="tag ${cls}">${s}</span>`;
+}
+function addLog(a, m) { a.log.push({ t: tick(), m }); }
+
+/* ---------- Overview ---------- */
+const ICO = {
+  site: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  sync: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14 5M4 12a8 8 0 0 1 14-5"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>',
+  cal: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+  ai: '<span style="font-size:11px;font-weight:800;color:var(--ink)">AI</span>',
+  flag: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg>',
+  pilot: '<span style="font-size:10px;font-weight:800;color:var(--ink)">PDR</span>'
+};
+const CHEV = '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+function card(title, body, link) { return `<section class="card"><div class="card-h"><h2>${title}</h2>${link || ''}</div><div class="card-b">${body}</div></section>`; }
+function met(label, val, opt = {}) {
+  const tag = opt.act ? 'button' : 'div';
+  const attrs = opt.act ? ` data-act="${opt.act}" ${opt.v ? `data-v="${opt.v}"` : ''}` : '';
+  return `<${tag} class="metric ${opt.bad ? 'bad' : ''}"${attrs}><span>${label}</span><b>${val}</b>${opt.sub ? `<small>${opt.sub}</small>` : ''}</${tag}>`;
+}
+function gauge(p) {
+  const col = p >= 90 ? 'var(--pass)' : p >= 70 ? 'var(--amber)' : 'var(--nc)';
+  return `<svg viewBox="0 0 140 84" width="100%" style="max-width:200px" role="img" aria-label="${p}% of NCs within SLA">
+    <path d="M14 74 A56 56 0 0 1 126 74" fill="none" stroke="var(--surface-2)" stroke-width="11" stroke-linecap="round"/>
+    <path d="M14 74 A56 56 0 0 1 126 74" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.max(p, 0.5)} 100"/>
+    <text x="70" y="70" text-anchor="middle" font-size="24" font-weight="600" fill="var(--ink)">${p}%</text></svg>`;
+}
+function vOverview() {
+  const z = S.ui.zone || 'All';
+  const auds = S.audits.filter(a => z === 'All' || a.zone === z);
+  const fs = S.findings.filter(f => { const a = audit(f.audit); return z === 'All' || (a && a.zone === z); });
+  const month = auds.filter(a => a.date.startsWith('2026-11'));
+  const done = month.filter(a => a.score != null);
+  const upcoming = month.filter(a => ['Scheduled', 'Confirmed', 'In progress'].includes(a.stage) && a.score == null);
+  const fu = auds.filter(a => a.followOf);
+  const open = fs.filter(f => !f.closed), late = open.filter(overdue);
+  const soon = open.filter(f => { const d = daysTo(f.due); return d >= 0 && d <= 2; });
+  const review = open.filter(f => fStatus(f) === 'Awaiting review');
+  const acts = fs.filter(f => !f.closed).flatMap(f => f.actions), ac = st => acts.filter(a => a.status === st).length;
+  const scored = auds.filter(a => a.score != null);
+  const avg = scored.length ? Math.round(scored.reduce((s, a) => s + a.score, 0) / scored.length) : '–';
+  const within = fs.length ? Math.round(fs.filter(f => !overdue(f)).length / fs.length * 100) : 100;
+  const band = (lo, hi) => scored.filter(a => a.score >= lo && a.score < hi).length;
+  const pct = n => scored.length ? Math.round(n / scored.length * 100) : 0;
+  const bands = [['85 and above', band(85, 101), 'var(--pass)'], ['70 to 84', band(70, 85), 'var(--amber)'], ['Below 70', band(0, 70), 'var(--nc)']];
+  const areas = {}; open.forEach(f => { areas[f.area] = areas[f.area] || { n: 0, sites: new Set() }; areas[f.area].n++; areas[f.area].sites.add(f.site); });
+  const areaList = Object.entries(areas).sort((a, b) => b[1].n - a[1].n);
+  const max = Math.max(1, ...areaList.map(a => a[1].n));
+  const repeat = areaList.find(a => a[1].sites.size > 1);
+  const vague = open.filter(f => (f.rootCause || f.actions.some(x => x.text)) && checkResp(f).length);
+  const onSite = auds.filter(a => a.checkedIn && !a.checkedOut);
+  const week = auds.filter(a => a.score == null && daysTo(a.date) >= 0 && daysTo(a.date) <= 6);
+  const pilots = S.pilots.filter(p => { const a = S.audits.find(x => x.site === p.site); return z === 'All' || (a && a.zone === z); });
+  const lr = (ic, n, txt, act, id, sub) => `<button class="lrow" data-act="${act}" ${id ? `data-id="${id}"` : ''}><span class="ic">${ic}</span>${n !== null ? `<span class="n">${n}</span>` : ''}<span class="lt"><b style="font-weight:500">${txt}</b>${sub ? `<br><span class="small muted">${sub}</span>` : ''}</span>${CHEV}</button>`;
+  return `<div class="dash">
+  ${card('Audit trends', `<div class="mgrid">${met('Planned this month', month.length, { act: 'goto', v: 'programs' })}${met('Completed', done.length, { act: 'goto', v: 'programs' })}${met('Upcoming or in progress', upcoming.length, { act: 'goto', v: 'programs' })}${met('Follow-ups triggered', fu.length, { act: 'goto', v: 'programs', bad: fu.length > 0 })}</div>`)}
+  ${card('NC trends', `<div class="mgrid">${met('Open NCs', open.length, { act: 'fTabGo', v: 'open' })}${met('Past SLA', late.length, { act: 'fTabGo', v: 'late', bad: late.length > 0 })}${met('Due in 2 days', soon.length, { act: 'fTabGo', v: 'open' })}${met('Awaiting owner review', review.length, { act: 'fTabGo', v: 'open' })}</div>`)}
+  ${card('CAPA actions', `<div class="mgrid">${met('Not started', ac('open'))}${met('Submitted', ac('submitted'))}${met('Returned to auditee', ac('rejected'), { bad: ac('rejected') > 0 })}${met('Approved', ac('approved'))}</div>`)}
+  ${card('Audit performance', `<div class="mgrid">${met('Average audit score', avg, { bad: avg !== '–' && avg < 70 })}${met('Audits below 70', band(0, 70), { bad: band(0, 70) > 0 })}${met('Average time on site', '2h 14m')}${met('Completed on planned date', '92%')}</div>`)}
+  ${card('CAPA performance', `<div class="mgrid">${met('Average first response', '1.8 days')}${met('Approved first time', '62%')}${met('Average closure time', '6.4 days')}${met('NCs closed this month', fs.filter(f => f.closed).length)}</div>`)}
+  ${card('NC SLA compliance', `<div class="gaugewrap"><div style="text-align:center">${gauge(within)}<p class="small muted" style="margin-top:6px">NCs within SLA. Target: <b style="color:var(--ink)">90%</b></p></div><div class="mgrid" style="grid-template-columns:1fr">${met('Major NC SLA', S.rules.Major.days + ' days')}${met('Minor NC SLA', S.rules.Minor.days + ' days')}</div></div>`)}
+  ${card('Audit score distribution', `<div class="mgrid">${met('Audits scored', scored.length)}${bands.map(([l, n, c]) => `<div class="metric"><span>${l}<span class="sdot" style="background:${c}"></span></span><b>${pct(n)}%</b><div class="mini"><i style="width:${pct(n)}%;background:${c}"></i></div></div>`).join('')}</div>`, '<a class="link" href="#programs">View details</a>')}
+  ${card('Open NCs by area', areaList.length ? areaList.map(([k, v]) => `<div class="dbar"><span>${esc(k)}</span><div class="t"><i style="width:${v.n / max * 100}%;background:var(--brand)"></i></div><em>${v.n} (${Math.round(v.n / open.length * 100)}%)</em></div>`).join('') + '<p class="small muted" style="margin-top:14px">Every NC across every zone, no row limit.</p>' : '<p class="empty">No open NCs.</p>')}
+  ${card('AI insights', (repeat ? lr(ICO.ai, null, `${esc(repeat[0])} gaps repeat at ${[...repeat[1].sites].map(esc).join(' and ')}`, 'fTabGo', null, 'Candidate for a horizontal Kaizen') : '') + lr(ICO.ai, vague.length, `response${vague.length === 1 ? '' : 's'} too vague to review`, 'fTabGo', null, 'Root cause or actions need more detail') + (late.length ? lr(ICO.ai, late.length, `NC${late.length === 1 ? '' : 's'} escalated after SLA`, 'fTabGo', null, 'Zone quality managers notified') : ''), '<span class="small muted">Simulated</span>')}
+  ${card('Past SLA', late.length ? late.slice(0, 4).map(f => lr(ICO.flag, null, `${f.id}: ${esc(f.cpTitle)}`, 'openFinding', f.id, `${esc(f.site)}, ${-daysTo(f.due)} day${daysTo(f.due) === -1 ? '' : 's'} late`)).join('') : '<p class="empty">Every open NC is within its SLA.</p>', '<button class="link" data-act="fTabGo" data-v="late">View all</button>')}
+  ${card('Auditors in the field', lr(ICO.site, onSite.length, `auditor${onSite.length === 1 ? '' : 's'} on site now`, 'goto', null, onSite.map(a => esc(a.site)).join(', ') || 'No one checked in') + lr(ICO.sync, S.mob.pending ? 1 : 0, 'audit waiting to sync', 'goto', null, S.mob.pending ? 'Submitted offline from Hoskote RC' : 'All phones synced') + lr(ICO.cal, week.length, 'audits in the next 7 days', 'goto', null, week.slice(0, 3).map(a => esc(a.site)).join(', ')), '<a class="link" href="#auditor">Open app</a>')}
+  ${card('Active pilots', pilots.length ? pilots.map(p => lr(ICO.pilot, null, `${p.id}: ${esc(p.site)}`, 'goto', null, `${esc(p.title)}. Until ${fmt(p.until)}.`)).join('') : '<p class="empty">No PDR or PCR pilots running in this zone.</p>')}
+  </div>`;
+}
+
+/* ---------- Programs ---------- */
+function vPrograms() {
+  const zones = ['South', 'West', 'North', 'East'];
+  const first = new Date(2026, 10, 1), off = (first.getDay() + 6) % 7;
+  let cells = '';
+  for (let i = 0; i < off; i++) cells += '<div class="day out"></div>';
+  for (let d = 1; d <= 30; d++) {
+    const ds = '2026-11-' + String(d).padStart(2, '0');
+    const list = S.audits.filter(a => a.date === ds);
+    cells += `<div class="day ${ds === TODAY ? 'today' : ''}"><span class="muted">${d}</span>${list.map(a => `<button class="chip ${a.score != null ? 'done' : ''} ${a.followOf ? 'fu' : ''}" data-act="openAudit" data-id="${a.id}" title="${esc(a.id + ' ' + a.site)}">${esc(a.site)}</button>`).join('')}</div>`;
+  }
+  const rem = (off + 30) % 7; if (rem) for (let i = rem; i < 7; i++) cells += '<div class="day out"></div>';
+  return `
+  <header class="vh"><div><h1>November 2026 audit programs</h1><p>One program per zone. Follow-ups triggered by low scores land here automatically.</p></div><button class="btn pri" data-act="openSched">+ Schedule audit</button></header>
+  <section class="zones">${zones.map(z => { const l = S.audits.filter(a => a.zone === z && a.date.startsWith('2026-11')); const d = l.filter(a => a.score != null).length; return `<div class="kpi"><b>${d} of ${l.length}</b><span class="muted">${z} zone audits done</span></div>`; }).join('')}</section>
+  <div class="cal">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(x => `<div class="dow">${x}</div>`).join('')}${cells}</div>
+  <p class="muted small" style="margin-top:8px">Blue: planned. Green: completed. Red: follow-up after a score below 70.</p>${S.ui.sched && S.ui.sd ? schedDrawer() : ''}`;
+}
+
+/* ---------- Audit detail ---------- */
+function rail(a) {
+  const ci = STAGES.findIndex(s => s[1].includes(a.stage));
+  return `<ol class="rail">${STAGES.map((s, i) => `<li class="${a.stage === 'Closed' || i < ci ? 'done' : i === ci ? 'cur' : ''}"><b>${s[0]}</b><span>${s[1].map(x => x === a.stage ? `<strong>${x}</strong>` : x).join(', ')}</span></li>`).join('')}</ol>`;
+}
+function vAudit() {
+  const a = audit(S.sel.audit) || S.audits[0];
+  const pilots = S.pilots.filter(p => p.site === a.site);
+  const has = Object.keys(a.results).length > 0;
+  const live = scoreOf(a.results);
+  const fs = S.findings.filter(f => f.audit === a.id);
+  return `
+  <header class="vh"><div><h1>${a.id}: ${esc(a.title)}</h1><p>${esc(a.site)}, ${a.zone} zone</p></div>
+    <div style="display:flex;gap:8px;align-items:center"><select data-in="selAudit" aria-label="Choose audit">${S.audits.map(x => `<option value="${x.id}" ${x.id === a.id ? 'selected' : ''}>${x.id} ${esc(x.site)}</option>`).join('')}</select>
+    ${a.id === 'AUD-718986' ? '<a class="btn pri" href="#auditor">Open in auditor app</a>' : ''}</div></header>
+  ${rail(a)}
+  <section class="panel">
+    <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start">
+      <dl class="meta" style="flex:1;margin:0">
+        <div><dt>Audit type</dt><dd>Internal</dd></div><div><dt>Category</dt><dd>Material handling</dd></div>
+        <div><dt>Function</dt><dd>Quality</dd></div><div><dt>Theme</dt><dd>v${S.version}</dd></div>
+        <div><dt>Auditor</dt><dd>${esc(a.auditor)}</dd></div><div><dt>Planned date</dt><dd>${fmt(a.date)}</dd></div>
+        <div><dt>Checked in</dt><dd>${a.checkedIn || '<span class="muted">Not yet</span>'}</dd></div><div><dt>Checked out</dt><dd>${a.checkedOut || '<span class="muted">Not yet</span>'}</dd></div>
+      </dl>
+      <div style="text-align:right"><div class="score" style="color:${(a.score ?? live) != null && (a.score ?? live) < 70 ? 'var(--nc)' : 'inherit'}">${a.score ?? live ?? '–'}</div><span class="muted small">${a.score != null ? 'final score' : live != null ? 'live score so far' : 'score after execution'}</span></div>
+    </div>
+    ${pilots.map(p => `<div class="pilot"><span class="ai">${p.type}</span><div><b>${p.id} is active at this site until ${fmt(p.until)}</b><p class="small">${esc(p.title)}. Deviations covered by this pilot are not NCs.</p></div></div>`).join('')}
+  </section>
+  <div class="grid2" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
+    <section class="panel"><h2>Checkpoints</h2>
+      ${has || a.id === 'AUD-718986' ? `<div class="scroll"><table><thead><tr><th>Checkpoint</th><th>Weight</th><th>Result</th></tr></thead><tbody>
+      ${S.theme.cps.map(c => { const r = a.results[c.id] || {}; return `<tr><td><b>${esc(c.title)}</b><br><span class="muted small">${esc(c.area)}: ${esc(c.aspect)}</span>${r.obs ? `<br><span class="small">“${esc(r.obs)}”</span>` : ''}</td><td>${c.w}</td><td>${r.r === 'pass' ? '<span class="tag pass">Pass</span>' : r.r === 'nc' ? `<span class="tag nc">NC${r.type ? ', ' + r.type : ''}</span>` : r.r === 'na' ? '<span class="tag">N/A</span>' : '<span class="muted small">Pending</span>'}${r.photos ? `<br><span class="muted small">${r.photos} photo${r.photos > 1 ? 's' : ''}</span>` : ''}</td></tr>`; }).join('')}
+      </tbody></table></div>` : '<p class="muted">Checkpoint detail for this audit was recorded before the prototype. Use AUD-718986 to run an audit end to end.</p>'}
+    </section>
+    <div>
+      <section class="panel"><h2>Findings</h2>${fs.length ? fs.map(f => `<button class="rowlink" data-act="openFinding" data-id="${f.id}"><span><b>${f.id}</b><br><span class="small">${esc(f.cpTitle)}</span></span>${statusTag(fStatus(f))}</button>`).join('') : '<p class="muted">None yet. NCs become findings when the audit syncs.</p>'}</section>
+      <section class="panel" style="margin-top:16px"><h2>Activity log</h2><ul class="log">${a.log.length ? a.log.slice().reverse().map(l => `<li><span class="muted">${l.t}</span><span>${esc(l.m)}</span></li>`).join('') : '<li><span></span><span class="muted">No activity yet.</span></li>'}</ul></section>
+    </div>
+  </div>`;
+}
+
+/* ---------- Auditor app ---------- */
+function vAuditor() {
+  const a = audit('AUD-718986'), m = S.mob, cps = S.theme.cps;
+  const pilot = S.pilots.find(p => p.site === a.site);
+  let body = '', foot = '';
+  if (m.screen === 'checkin') {
+    body = `<div><span class="muted small">${a.id}</span><h2 style="margin:2px 0 0;font-size:20px">${esc(a.site)}</h2><p class="muted">${esc(a.title)}, ${cps.length} checkpoints</p></div>
+      ${pilot ? `<div class="sugg"><b>${pilot.id} is active here.</b> ${esc(pilot.title)}. Don’t raise an NC for this deviation.</div>` : ''}
+      <div class="geo"><b>Location captured</b><br>12.9897° N, 77.7660° E, within 40 m of the site<br><span class="muted">Battery 64%. You’ll get a warning below 30%.</span></div>
+      <p class="small muted">You can work with no network. Everything is saved on the phone and syncs when you’re back online.</p>`;
+    foot = `<button class="btn pri" data-act="checkin">Check in at ${esc(a.site)}</button>`;
+  } else if (m.screen === 'cp') {
+    const c = cps[m.idx], r = a.results[c.id] || {};
+    const answered = cps.filter(x => a.results[x.id]?.r).length;
+    body = `<div class="prog" aria-label="${answered} of ${cps.length} answered"><i style="width:${answered / cps.length * 100}%"></i></div>
+      <div style="display:flex;justify-content:space-between" class="small muted"><span>Checkpoint ${m.idx + 1} of ${cps.length}</span><span>${weightLabel(c.w)}</span></div>
+      <div><span class="tag">${esc(c.area)}</span><h3 style="margin-top:8px;font-size:16px">${esc(c.title)}</h3><p class="small muted">${esc(c.method)}</p></div>
+      ${pilot && pilot.cp === c.id ? `<div class="sugg">${pilot.id} covers this checkpoint until ${fmt(pilot.until)}. Mark N/A if the deviation is the pilot.</div>` : ''}
+      <div class="res" role="group" aria-label="Result">
+        <button class="pass" aria-pressed="${r.r === 'pass'}" data-act="res" data-v="pass">Pass</button>
+        <button class="nc" aria-pressed="${r.r === 'nc'}" data-act="res" data-v="nc">NC</button>
+        <button class="na" aria-pressed="${r.r === 'na'}" data-act="res" data-v="na">N/A</button>
+      </div>
+      ${r.r === 'nc' ? `
+        <label class="f">What did you see?<textarea data-in="obs" placeholder="e.g. 14 pallets short, two broken">${esc(r.obs || '')}</textarea></label>
+        <button class="btn sm" data-act="suggest" style="align-self:flex-start"><span class="ai" style="width:20px;height:20px;font-size:9px">AI</span> Suggest NC details</button>
+        ${r.sugg ? `<div class="sugg">${esc(r.sugg)}</div>` : ''}
+        <div class="form-row"><label class="f">NC type<select data-in="ncType"><option ${r.type === 'Major' ? 'selected' : ''}>Major</option><option ${r.type === 'Minor' ? 'selected' : ''}>Minor</option></select></label>
+        <label class="f">Responsible function<select data-in="fn">${FNS.map(x => `<option ${(r.fn || FN[c.area]) === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>` : ''}
+      ${r.r ? `<div><div class="thumbs">${Array.from({ length: r.photos || 0 }, (_, i) => `<div class="thumb">${a.site.split(' ')[0]} ${S.clock % 60 + i}</div>`).join('')}<button class="btn sm" data-act="photo" style="height:54px">Add photo</button></div><p class="muted small" style="margin-top:4px">Photos are stamped with time and location.</p></div>` : ''}`;
+    foot = `<button class="btn" data-act="prev" ${m.idx === 0 ? 'disabled' : ''}>Back</button>${m.idx < cps.length - 1 ? '<button class="btn pri" data-act="next">Next</button>' : '<button class="btn pri" data-act="review">Review</button>'}`;
+  } else if (m.screen === 'review') {
+    const cnt = k => cps.filter(c => a.results[c.id]?.r === k).length;
+    const miss = cps.filter(c => !a.results[c.id]?.r);
+    const sc = scoreOf(a.results);
+    body = `<h2 style="font-size:20px;margin:0">Review before check-out</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag pass">${cnt('pass')} pass</span><span class="tag nc">${cnt('nc')} NC</span><span class="tag">${cnt('na')} N/A</span></div>
+      <div><div class="score" style="color:${sc != null && sc < 70 ? 'var(--nc)' : 'inherit'}">${sc ?? '–'}</div><span class="muted small">score from weighted results</span></div>
+      ${sc != null && sc < 70 ? '<div class="sugg">Below 70. A follow-up audit will be scheduled when this syncs.</div>' : ''}
+      ${miss.length ? `<div class="issues small"><b>${miss.length} checkpoint${miss.length > 1 ? 's' : ''} not answered</b><ul>${miss.map(c => `<li>${esc(c.title)}</li>`).join('')}</ul></div>` : ''}`;
+    foot = `<button class="btn" data-act="backcp">Edit</button><button class="btn pri" data-act="submit" ${miss.length ? 'disabled' : ''}>Check out and submit</button>`;
+  } else {
+    const res = m.result;
+    body = m.pending
+      ? `<h2 style="font-size:20px;margin:0">Submitted on this phone</h2><p>Your audit is saved and will sync as soon as there’s a network. You can leave the site.</p><div class="sugg">${m.queue.length} changes waiting to sync. Tap the network bar to go online.</div>`
+      : `<h2 style="font-size:20px;margin:0">Synced</h2>
+         <div><div class="score" style="color:${res.score < 70 ? 'var(--nc)' : 'inherit'}">${res.score}</div><span class="muted small">final score</span></div>
+         <p>${res.ncs} NC${res.ncs === 1 ? '' : 's'} raised as findings and sent to the responsible functions.</p>
+         ${res.fu ? `<div class="sugg">Follow-up ${res.fu} scheduled for ${fmt(audit(res.fu).date)}.</div>` : ''}
+         <a class="btn" href="#findings">See findings</a>`;
+    foot = `<button class="btn" data-act="mRestart">Run this audit again</button>`;
+  }
+  return `
+  <header class="vh"><div><h1>Auditor app</h1><p>The audit on ${a.auditor.split(' ')[0]}’s phone. Start offline, then tap the network bar to sync.</p></div></header>
+  <div class="mob">
+    <div class="phone" role="region" aria-label="Auditor phone">
+      <div class="p-status"><span>${String(Math.floor(S.clock / 60)).padStart(2, '0')}:${String(S.clock % 60).padStart(2, '0')}</span><span>ZenithQMS</span><span>64%</span></div>
+      <button class="p-net ${m.offline ? 'off' : 'on'}" data-act="net"><span class="dot"></span>${m.offline ? `Offline. ${m.queue.length} change${m.queue.length === 1 ? '' : 's'} waiting. Tap to go online.` : 'Online. Everything is synced.'}</button>
+      <div class="p-body">${body}</div>
+      <div class="p-foot">${foot}</div>
+    </div>
+    <div>
+      <section class="panel"><h2>Waiting to sync</h2>
+        ${m.queue.length ? `<ul class="queue">${m.queue.slice().reverse().map(q => `<li><span class="muted">${q.t}</span><span>${esc(q.m)}</span></li>`).join('')}</ul>` : `<p class="muted">${m.offline ? 'Nothing yet. Each step the auditor takes is queued here.' : 'Queue is empty. Changes now reach the server straight away.'}</p>`}
+      </section>
+      <section class="panel" style="margin-top:16px"><h2>What this replaces</h2>
+        <table><tbody>
+          <tr><td class="muted" style="width:45%">Export checklist to Google Sheet, fill offline, import back</td><td>Fill on the phone with no network; sync on reconnect</td></tr>
+          <tr><td class="muted">Photos uploaded after returning from site</td><td>Photos taken in the audit, stamped with time and location</td></tr>
+          <tr><td class="muted">Auditor must remember active PDR/PCR pilots</td><td>Pilot shown at check-in and on the affected checkpoint</td></tr>
+          <tr><td class="muted">Geolocation and battery alert planned</td><td>Captured at check-in; warning below 30%</td></tr>
+        </tbody></table>
+      </section>
+    </div>
+  </div>`;
+}
+
+/* ---------- Findings ---------- */
+function checkResp(f) {
+  const out = [], rc = (f.rootCause || '').trim();
+  if (!rc) out.push('Root cause is empty.');
+  else if (VAGUE.test(rc) || rc.length < 30) out.push(`Root cause “${rc}” is too short to explain why the NC happened. Say what caused it, not what was seen.`);
+  else if (rc.toLowerCase().includes(f.obs.toLowerCase().slice(0, 25))) out.push('Root cause repeats the auditor’s observation instead of explaining it.');
+  f.actions.forEach(a => {
+    if (a.status === 'approved') return;
+    const t = a.text.trim();
+    if (!t) out.push(`${a.name} is empty.`);
+    else if (VAGUE.test(t) || t.length < 20) out.push(`${a.name} “${t}” needs a specific step, an owner or a date.`);
+  });
+  return out;
+}
+function vFindings() {
+  const tab = S.ui.fTab;
+  const list = S.findings.filter(f => tab === 'closed' ? f.closed : tab === 'late' ? overdue(f) : !f.closed);
+  const f = finding(S.sel.finding) || list[0] || S.findings[0];
+  const role = S.ui.role, st = fStatus(f), rule = S.rules[f.type];
+  const total = rule.days, left = daysTo(f.due), pct = Math.min(100, Math.max(0, (total - left) / total * 100));
+  const chk = S.ui.check && S.ui.check.id === f.id ? S.ui.check : null;
+  const editable = role === 'auditee' && !f.closed;
+  let acts = f.actions.map((a, i) => {
+    const tag = { open: '<span class="tag">Not started</span>', submitted: '<span class="tag brand">Submitted</span>', approved: '<span class="tag pass">Approved</span>', rejected: '<span class="tag nc">Returned</span>' }[a.status];
+    let inner;
+    if (editable && a.status !== 'approved' && a.status !== 'submitted') {
+      inner = `${a.status === 'rejected' && a.note ? `<p class="small" style="color:var(--nc);margin-bottom:6px">Owner: ${esc(a.note)}</p>` : ''}<textarea data-in="act" data-i="${i}" placeholder="What will you do, who owns it, and by when?">${esc(a.text)}</textarea>`;
+    } else {
+      inner = `<p>${a.text ? esc(a.text) : '<span class="muted">No response yet.</span>'}</p>`;
+      if (role === 'owner' && a.status === 'submitted') inner += `<div class="form-row" style="margin-top:8px"><input type="text" id="note-${i}" placeholder="Reason, if returning" style="flex:1;min-width:140px"><button class="btn sm" data-act="return" data-i="${i}">Return</button><button class="btn sm pri" data-act="approve" data-i="${i}">Approve</button></div>`;
+    }
+    return `<div class="act"><div class="act-h"><b>${a.name}</b>${tag}</div>${inner}</div>`;
+  }).join('');
+  return `
+  <header class="vh"><div><h1>Findings and CAPA</h1><p>Every NC becomes a finding. The theme decides which actions it needs.</p></div>
+    <div class="seg-ctl" role="group" aria-label="View as"><button aria-pressed="${role === 'auditee'}" data-act="role" data-v="auditee">Auditee</button><button aria-pressed="${role === 'owner'}" data-act="role" data-v="owner">Audit owner</button></div></header>
+  <div class="fl">
+    <section class="panel" style="padding:0">
+      <div style="padding:12px 16px;border-bottom:1px solid var(--line)"><div class="seg-ctl">
+        <button aria-pressed="${tab === 'open'}" data-act="fTab" data-v="open">Open</button><button aria-pressed="${tab === 'late'}" data-act="fTab" data-v="late">Past SLA</button><button aria-pressed="${tab === 'closed'}" data-act="fTab" data-v="closed">Closed</button></div></div>
+      <div class="flist">${list.length ? list.map(x => `<button class="fitem" aria-current="${x.id === f.id}" data-act="selF" data-id="${x.id}"><div class="top"><b>${x.id}</b>${slaTag(x)}</div><div class="small">${esc(x.cpTitle)}</div><div class="small muted">${esc(x.site)}, ${x.type}, ${fStatus(x)}</div></button>`).join('') : '<p class="muted" style="padding:16px">Nothing here.</p>'}</div>
+    </section>
+    <section class="panel">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2 style="margin-bottom:2px">${f.id}: ${esc(f.cpTitle)}</h2><p class="muted small">${esc(f.site)}, from <button class="btn sm" data-act="openAudit" data-id="${f.audit}" style="padding:1px 8px">${f.audit}</button>, responsible: ${esc(f.fn)}</p></div><div>${statusTag(st)} <span class="tag ${f.type === 'Major' ? 'nc' : ''}">${f.type}</span></div></div>
+      <div class="grid2" style="margin-top:14px">
+        <div><span class="muted small">Auditor observation</span><p>“${esc(f.obs)}”</p>${f.photos ? `<div class="thumbs" style="margin-top:8px">${Array.from({ length: f.photos }, () => '<div class="thumb">photo</div>').join('')}</div>` : ''}</div>
+        <div><span class="muted small">SLA: ${rule.days} days for a ${f.type} NC</span><p>Raised ${fmt(f.raised)}, due ${fmt(f.due)} ${slaTag(f)}</p>
+          <div class="slameter"><i style="width:${f.closed ? 100 : pct}%;background:${f.closed ? 'var(--pass)' : left < 0 ? 'var(--nc)' : left <= 2 ? 'var(--amber)' : 'var(--brand)'}"></i></div>
+          <p class="small muted" style="margin-top:6px">${f.closed ? 'Closed.' : left < 0 ? 'Escalated to the zone quality manager on ' + fmt(addDays(f.due, 1)) + '.' : 'A reminder goes out 2 days before the due date.'}</p></div>
+      </div>
+      <h3 style="margin-top:18px">Root cause</h3>
+      ${editable && st !== 'Awaiting review' ? `<textarea data-in="rc" placeholder="Why did this happen? Name the cause, not the symptom.">${esc(f.rootCause)}</textarea>` : `<p>${f.rootCause ? esc(f.rootCause) : '<span class="muted">Not provided yet.</span>'}</p>`}
+      <h3 style="margin-top:16px">Required actions</h3><p class="small muted">${f.type} NCs need: ${rule.actions.join(', ').toLowerCase()}. Partial responses are saved; the NC stays open until all are approved.</p>
+      ${acts}
+      ${chk ? (chk.issues.length ? `<div class="issues"><b><span class="ai" style="width:22px;height:22px;font-size:9px;vertical-align:middle">AI</span> ${chk.issues.length} thing${chk.issues.length > 1 ? 's' : ''} to fix before the owner sees this</b><ul>${chk.issues.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '<div class="ok"><b>Response looks complete.</b> Root cause and actions are specific enough to review.</div>') : ''}
+      ${editable && st !== 'Awaiting review' ? `<div class="form-row" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-act="checkResp">Check my response</button><button class="btn ${chk && chk.issues.length ? 'warn' : 'pri'}" data-act="submitResp">${chk && chk.issues.length ? 'Submit anyway' : 'Submit response'}</button></div>` : ''}
+      ${role === 'auditee' && st === 'Awaiting review' ? '<p class="muted small" style="margin-top:12px">Submitted. Waiting for the audit owner. Switch to Audit owner to review it.</p>' : ''}
+      ${role === 'owner' && st === 'Open' ? '<p class="muted small" style="margin-top:12px">Nothing to review yet. The auditee hasn’t submitted all required actions.</p>' : ''}
+      <p class="muted small" style="margin-top:14px">Records are never edited after approval. A correction means a new investigation, so the audit trail stays complete.</p>
+    </section>
+  </div>`;
+}
+
+/* ---------- Themes ---------- */
+function vThemes() {
+  const sim = {};
+  S.theme.cps.forEach(c => { sim[c.id] = { r: S.preview[c.id] ? 'nc' : 'pass' }; });
+  const sc = scoreOf(sim);
+  const col = sc < 70 ? 'var(--nc)' : sc < 85 ? 'var(--amber)' : 'var(--pass)';
+  return `
+  <header class="vh"><div><h1>${esc(S.theme.name)}</h1><p>Version ${S.version}. Changes apply to audits started after you publish; audits in progress keep their version.</p></div>
+    <button class="btn pri" data-act="publish">Publish version ${S.version + 1}</button></header>
+  <div class="th">
+    <div>
+      <section class="panel"><h2>Checkpoints and weights</h2><p class="small muted" style="margin-bottom:6px">Critical checkpoints carry weight 2 or more; good-to-have ones 0.5 or 0.25.</p>
+        ${S.theme.cps.map(c => `<div class="cprow"><div><b>${esc(c.title)}</b><br><span class="small muted">${esc(c.area)}: ${esc(c.aspect)}, ${esc(c.impact.toLowerCase())}</span></div>
+          <div class="seg-ctl" role="group" aria-label="Weight">${[3, 2, 0.5, 0.25].map(w => `<button aria-pressed="${c.w === w}" data-act="weight" data-id="${c.id}" data-v="${w}">${w}</button>`).join('')}</div></div>`).join('')}
+      </section>
+      <section class="panel" style="margin-top:16px"><h2>NC types</h2><table><thead><tr><th>Type</th><th>Close within</th><th>Required actions</th></tr></thead><tbody>
+        ${Object.entries(S.rules).map(([k, r]) => `<tr><td><b>${k}</b></td><td>${r.days} days</td><td>${r.actions.join(', ')}</td></tr>`).join('')}</tbody></table></section>
+    </div>
+    <section class="panel" style="position:sticky;top:calc(16px + env(safe-area-inset-top,0px))"><h2>Score preview</h2><p class="small muted">Tick checkpoints to see what failing them does to the score.</p>
+      <div class="score" style="margin-top:12px;color:${col}">${sc}</div>
+      <div class="gauge"><i style="width:${sc}%;background:${col}"></i><span class="th70"></span></div>
+      <p class="small">${sc < 70 ? 'Below 70: a follow-up audit would be scheduled automatically.' : 'At or above 70: no follow-up needed.'}</p>
+      <div style="margin-top:10px">${S.theme.cps.map(c => `<label class="pv"><input type="checkbox" data-in="pv" data-id="${c.id}" ${S.preview[c.id] ? 'checked' : ''}> <span>Fail: ${esc(c.aspect)} <span class="muted">(${c.w})</span></span></label>`).join('')}</div>
+    </section>
+  </div>`;
+}
+
+/* ---------- Configuration ---------- */
+const FTYPES = ['Text', 'Long text', 'Number', 'Date', 'Picklist', 'Checkbox', 'User', 'Lookup', 'Photo or file', 'Formula'];
+const ROLES = ['Any user', 'Auditor', 'Auditee', 'Audit owner', 'Zone quality manager', 'Lean Sigma head', 'Trust and Safety', 'Employee', 'Seller (external)', 'Admin'];
+const CATS = { open: 'Not started', active: 'In progress', done: 'Done' };
+const CHANNELS = ['In-app', 'Email', 'In-app and email', 'SMS'];
+const HOOKS = ['ERP: block run sheet', 'Seller portal: flag seller', 'HRMS: look up manager', 'LMS: assign course'];
+const TRIG = { created: 'a record is created', status: 'status changes to', field: 'a field changes', before_due: 'due date is near, days before:', past_due: 'due date has passed, days after:' };
+const ACTS = { notify: 'notify', escalate: 'escalate to', setfield: 'set field', task: 'create a task for', webhook: 'call internal API' };
+const apiName = (l, custom) => (l.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'field') + (custom ? '__c' : '');
+function F(label, type, o = {}) { return { label, api: o.api || apiName(label, o.custom), type, req: !!o.req, custom: !!o.custom, mobile: o.mobile !== false, vals: o.vals || [], help: o.help || '' }; }
+const ST = list => list.map(([n, c]) => ({ n, c }));
+const T = (from, to, role, req = '', approval = false) => ({ from, to, role, req, approval });
+let ruleSeq = 1;
+const R = (when, p, then, a = {}) => Object.assign({ id: 'r' + (ruleSeq++), on: true, when, p, then, role: 'Audit owner', ch: 'In-app and email', field: '', val: '', text: '', hook: HOOKS[0] }, a);
+function linear(sts, role) { const t = []; for (let i = 0; i < sts.length - 1; i++) if (sts[i + 1].c !== 'done' || i === sts.length - 2) t.push(T(sts[i].n, sts[i + 1].n, role)); return t; }
+function cfgSeed() {
+  const auditSt = ST([['Plan', 'open'], ['Program approval', 'open'], ['Scheduled', 'open'], ['Confirmed', 'open'], ['In progress', 'active'], ['Finding approval', 'active'], ['Respond', 'active'], ['Response approval', 'active'], ['Implement', 'active'], ['Ready for closure', 'active'], ['Closed', 'done']]);
+  const auditTr = []; for (let i = 0; i < auditSt.length - 1; i++) auditTr.push(T(auditSt[i].n, auditSt[i + 1].n, ['Program approval', 'Response approval', 'Closed'].includes(auditSt[i + 1].n) ? 'Audit owner' : 'Auditor', '', ['Program approval', 'Closed'].includes(auditSt[i + 1].n)));
+  auditTr.push(T('Response approval', 'Respond', 'Audit owner'));
+  return { sel: 'finding', tab: 'fields', adding: false, newObj: false, device: 'desktop', objects: [
+    { id: 'audit', name: 'Audit', std: true, records: 128, version: 6, dirty: false,
+      fields: [F('Audit number', 'Formula', { api: 'name' }), F('Site', 'Lookup', { req: true }), F('Auditor', 'User', { req: true }), F('Planned date', 'Date', { req: true }), F('Audit theme', 'Lookup', { req: true }), F('Score', 'Formula', { help: 'Weighted from checkpoint results' }), F('Shift', 'Picklist', { custom: true, vals: ['A', 'B', 'C'] })],
+      statuses: auditSt, trans: auditTr,
+      rules: [R('status', 'Program approval', 'notify', { role: 'Zone quality manager' }), R('field', 'Score', 'task', { role: 'Auditor', text: 'Schedule a follow-up audit if the score is below 70' })] },
+    { id: 'finding', name: 'Finding', std: true, records: 342, version: 4, dirty: false,
+      fields: [F('Finding number', 'Formula', { api: 'name' }), F('Auditor observation', 'Long text', { req: true }), F('NC type', 'Picklist', { req: true, vals: ['Major', 'Minor'] }), F('Responsible function', 'Picklist', { req: true, vals: FNS }), F('Due date', 'Formula', { help: 'Raised date plus the NC type’s SLA' }), F('Root cause', 'Long text'), F('Evidence', 'Photo or file'), F('Repeat finding', 'Checkbox', { custom: true, help: 'Same checkpoint failed at this site in the last 90 days' }), F('Cost of poor quality (₹)', 'Number', { custom: true, mobile: false, api: 'cost_of_poor_quality__c' })],
+      statuses: ST([['Open', 'open'], ['Awaiting review', 'active'], ['Returned', 'active'], ['Closed', 'done']]),
+      trans: [T('Open', 'Awaiting review', 'Auditee', 'Root cause'), T('Awaiting review', 'Returned', 'Audit owner'), T('Returned', 'Awaiting review', 'Auditee', 'Root cause'), T('Awaiting review', 'Closed', 'Audit owner', '', true)],
+      rules: [R('status', 'Awaiting review', 'notify', { role: 'Audit owner' }), R('status', 'Returned', 'notify', { role: 'Auditee' }), R('before_due', '2', 'notify', { role: 'Auditee', ch: 'Email' }), R('past_due', '1', 'escalate', { role: 'Zone quality manager', ch: 'Email' })] },
+    { id: 'inspection', name: 'Inspection', std: true, records: 1904, version: 3, dirty: false,
+      fields: [F('Inspection number', 'Formula', { api: 'name' }), F('FSN', 'Text', { req: true }), F('Vendor', 'Lookup', { req: true }), F('Brand', 'Text'), F('Sampling size', 'Number', { req: true }), F('AQL', 'Picklist', { vals: ['0.65', '1.0', '2.5', '4.0'] }), F('Decision rule', 'Picklist', { vals: ['Average', 'Median', 'Mode'] })],
+      statuses: ST([['Slot booked', 'open'], ['Sampling', 'active'], ['Decision pending', 'active'], ['Accepted', 'done'], ['Rejected', 'done']]),
+      trans: [T('Slot booked', 'Sampling', 'Auditor'), T('Sampling', 'Decision pending', 'Auditor'), T('Decision pending', 'Accepted', 'Auditor'), T('Decision pending', 'Rejected', 'Auditor')],
+      rules: [R('status', 'Rejected', 'notify', { role: 'Seller (external)', ch: 'Email' }), R('status', 'Rejected', 'webhook', { hook: HOOKS[1] })] },
+    { id: 'kaizen', name: 'Kaizen', std: true, records: 87, version: 2, dirty: false,
+      fields: [F('Kaizen number', 'Formula', { api: 'name' }), F('Type', 'Picklist', { req: true, vals: ['Unique', 'Horizontal'] }), F('Problem statement', 'Long text', { req: true }), F('Before and after photos', 'Photo or file'), F('Linked PCR', 'Lookup')],
+      statuses: ST([['Draft', 'open'], ['Submitted', 'active'], ['Approved', 'done'], ['Rejected', 'done'], ['Linked to PCR', 'done']]),
+      trans: [T('Draft', 'Submitted', 'Any user'), T('Submitted', 'Approved', 'Lean Sigma head', '', true), T('Submitted', 'Rejected', 'Lean Sigma head'), T('Rejected', 'Draft', 'Any user'), T('Approved', 'Linked to PCR', 'Lean Sigma head', 'Linked PCR')],
+      rules: [R('status', 'Submitted', 'notify', { role: 'Lean Sigma head' })] },
+    { id: 'training', name: 'Training record', std: true, records: 5210, version: 5, dirty: false,
+      fields: [F('Record number', 'Formula', { api: 'name' }), F('Employee', 'User', { req: true }), F('Training program', 'Lookup', { req: true }), F('Pre-assessment score', 'Number'), F('Post-assessment score', 'Number'), F('Valid until', 'Date')],
+      statuses: ST([['Planned', 'open'], ['In progress', 'active'], ['Completed', 'done'], ['Expired', 'done']]),
+      trans: [T('Planned', 'In progress', 'Employee'), T('In progress', 'Completed', 'Employee', 'Post-assessment score'), T('Completed', 'Expired', 'Admin')],
+      rules: [R('status', 'Expired', 'webhook', { hook: HOOKS[0] }), R('before_due', '14', 'notify', { role: 'Employee', ch: 'In-app' })] }
+  ]};
+}
+if (!S.cfg) S.cfg = cfgSeed();
+const curObj = () => S.cfg.objects.find(x => x.id === S.cfg.sel) || S.cfg.objects[0];
+function ruleText(o, r) {
+  const who = r.role;
+  const w = { created: `a new ${o.name.toLowerCase()} is created`, status: `a ${o.name.toLowerCase()} moves to ${r.p}`, field: `${r.p || 'a field'} changes`, before_due: `a ${o.name.toLowerCase()} is ${r.p} day${r.p === '1' ? '' : 's'} from its due date`, past_due: `a ${o.name.toLowerCase()} is ${r.p} day${r.p === '1' ? '' : 's'} past its due date` }[r.when];
+  const t = { notify: `sends ${/^[ie]/i.test(r.ch) ? 'an' : 'a'} ${r.ch === 'SMS' ? 'SMS' : r.ch.toLowerCase()} notification to the ${who}`, escalate: `escalates to the ${who} by ${r.ch.toLowerCase()}`, setfield: `sets ${r.field || 'a field'} to “${r.val || '…'}”`, task: `creates a task for the ${who}${r.text ? ': ' + r.text : ''}`, webhook: `calls ${r.hook}` }[r.then];
+  return `When ${w}, ZenithQMS ${t}.`;
+}
+function wfSvg(o) {
+  const W = 156, STEP = 200, n = o.statuses.length, idx = s => o.statuses.findIndex(x => x.n === s);
+  const width = 40 + (n - 1) * STEP + W, cx = i => 20 + i * STEP + W / 2;
+  const fill = { open: ['var(--surface-2)', 'var(--line)'], active: ['var(--brand-soft)', 'var(--brand)'], done: ['var(--pass-soft)', 'var(--pass)'] };
+  let edges = '';
+  o.trans.forEach(t => {
+    const i = idx(t.from), j = idx(t.to); if (i < 0 || j < 0) return;
+    const tip = `${t.from} to ${t.to}: ${t.role}${t.approval ? ', needs approval' : ''}${t.req ? ', needs ' + t.req : ''}`;
+    if (j === i + 1) edges += `<path d="M${20 + i * STEP + W} 110H${20 + j * STEP - 4}" stroke="var(--ink-2)" stroke-width="1.4" fill="none" marker-end="url(#wfA)"><title>${esc(tip)}</title></path>${t.approval ? `<text x="${20 + i * STEP + W + 22}" y="102" text-anchor="middle" font-size="10" fill="var(--amber)" font-weight="700">✓</text>` : ''}`;
+    else if (j < i) { const h = 26 + (i - j) * 10; edges += `<path d="M${cx(i) - 10} 90C${cx(i) - 10} ${90 - h} ${cx(j) + 10} ${90 - h} ${cx(j) + 10} 92" stroke="var(--amber)" stroke-dasharray="5 4" stroke-width="1.4" fill="none" marker-end="url(#wfB)"><title>${esc(tip)}</title></path>`; }
+    else { const h = 26 + (j - i) * 10; edges += `<path d="M${cx(i) + 10} 130C${cx(i) + 10} ${130 + h} ${cx(j) - 10} ${130 + h} ${cx(j) - 10} 128" stroke="var(--ink-2)" stroke-width="1.4" fill="none" marker-end="url(#wfA)"><title>${esc(tip)}</title></path>`; }
+  });
+  const nodes = o.statuses.map((s, i) => `<g><rect x="${20 + i * STEP}" y="90" width="${W}" height="40" rx="8" fill="${fill[s.c][0]}" stroke="${fill[s.c][1]}" stroke-width="1.4"/><text x="${cx(i)}" y="114" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">${esc(s.n.length > 22 ? s.n.slice(0, 21) + '…' : s.n)}</text></g>`).join('');
+  return `<div class="scroll"><svg viewBox="0 0 ${width} 230" width="${width}" height="230" role="img" aria-label="${esc(o.name)} status workflow" style="display:block;max-width:none"><defs><marker id="wfA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink-2)"/></marker><marker id="wfB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--amber)"/></marker></defs>${edges}${nodes}</svg></div>`;
+}
+const opt = (list, cur) => list.map(x => `<option ${x === cur ? 'selected' : ''}>${esc(x)}</option>`).join('');
+function cfgFields(o) {
+  const add = S.cfg.adding ? `<div class="cfg-form">
+    <h3>New field on ${esc(o.name)}</h3>
+    <div class="form-row">
+      <label class="f">Field label<input type="text" id="nfLabel" data-in="nfLabel" placeholder="e.g. Shift supervisor"></label>
+      <label class="f">Type<select id="nfType" data-in="nfType">${opt(FTYPES, 'Text')}</select></label>
+      <label class="f" id="nfValsWrap" style="display:none;flex:1;min-width:200px">Picklist values, comma separated<input type="text" id="nfVals" placeholder="e.g. A, B, C"></label>
+    </div>
+    <div class="form-row" style="margin-top:10px">
+      <label class="f" style="flex:1;min-width:220px">Help text<input type="text" id="nfHelp" placeholder="Shown to users under the field"></label>
+      <label class="pv"><input type="checkbox" id="nfReq"> Required</label>
+      <label class="pv"><input type="checkbox" id="nfMob" checked> Show on mobile</label>
+    </div>
+    <p class="small muted" style="margin-top:8px">API name: <code class="api" id="nfApi">field__c</code></p>
+    <div class="form-row" style="margin-top:10px;justify-content:flex-end"><button class="btn" data-act="cfgCancel">Cancel</button><button class="btn pri" data-act="cfgAddField">Add field</button></div>
+  </div>` : '';
+  return `<div class="cfg-bar"><p class="muted small">${o.fields.length} fields: ${o.fields.filter(f => f.custom).length} custom. Custom fields appear on the form, in reports, and in automation rules.</p><button class="btn pri sm" data-act="cfgAdding" ${S.cfg.adding ? 'disabled' : ''}>+ New field</button></div>${add}
+  <div class="scroll"><table><thead><tr><th>Field label</th><th>API name</th><th>Type</th><th>Required</th><th>Mobile</th><th>Source</th><th></th></tr></thead><tbody>
+  ${o.fields.map((f, i) => `<tr><td><b>${esc(f.label)}</b>${f.help ? `<br><span class="small muted">${esc(f.help)}</span>` : ''}${f.type === 'Picklist' && f.vals.length ? `<br><span class="small muted">${f.vals.map(esc).join(', ')}</span>` : ''}</td><td><code class="api">${esc(f.api)}</code></td><td>${f.type}</td>
+    <td>${f.custom ? `<input type="checkbox" data-in="fReq" data-i="${i}" ${f.req ? 'checked' : ''} aria-label="Required">` : (f.req ? 'Yes' : '<span class="muted">No</span>')}</td>
+    <td>${f.custom ? `<input type="checkbox" data-in="fMob" data-i="${i}" ${f.mobile ? 'checked' : ''} aria-label="Show on mobile">` : (f.mobile ? 'Yes' : '<span class="muted">No</span>')}</td>
+    <td>${f.custom ? '<span class="tag brand">Custom</span>' : '<span class="tag">Standard</span>'}</td>
+    <td>${f.custom ? `<button class="btn sm" data-act="cfgDelField" data-i="${i}">Delete</button>` : ''}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function cfgWorkflow(o) {
+  const names = o.statuses.map(s => s.n);
+  return `<div class="cfg-bar"><p class="muted small">Hover over an arrow to see who can move a record and what it needs. Dashed arrows send a record back.</p>
+    <div class="legend"><span><i style="background:var(--surface-2);border-color:var(--line)"></i>Not started</span><span><i style="background:var(--brand-soft);border-color:var(--brand)"></i>In progress</span><span><i style="background:var(--pass-soft);border-color:var(--pass)"></i>Done</span><span><b style="color:var(--amber)">✓</b> Approval</span></div></div>
+  ${wfSvg(o)}
+  <div class="grid2" style="margin-top:8px">
+    <div><h3>Statuses</h3>
+      <table><tbody>${o.statuses.map((s, i) => `<tr><td><b>${esc(s.n)}</b></td><td><select data-in="stCat" data-i="${i}" aria-label="Category">${Object.entries(CATS).map(([k, v]) => `<option value="${k}" ${s.c === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td><td style="text-align:right">${o.statuses.length > 2 ? `<button class="btn sm" data-act="cfgDelStatus" data-i="${i}">Remove</button>` : ''}</td></tr>`).join('')}</tbody></table>
+      <div class="form-row" style="margin-top:10px"><label class="f" style="flex:1">New status<input type="text" id="nsName" placeholder="e.g. On hold"></label><label class="f">Category<select id="nsCat">${Object.entries(CATS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label><button class="btn" data-act="cfgAddStatus">Add status</button></div>
+    </div>
+    <div><h3>Transitions</h3>
+      <div class="scroll"><table><thead><tr><th>From → to</th><th>Who can move it</th><th>Needs</th><th></th></tr></thead><tbody>${o.trans.map((t, i) => `<tr><td>${esc(t.from)} → <b>${esc(t.to)}</b></td><td>${esc(t.role)}</td><td class="small">${[t.req ? esc(t.req) + ' filled' : '', t.approval ? 'Approval' : ''].filter(Boolean).join(', ') || '<span class="muted">Nothing</span>'}</td><td><button class="btn sm" data-act="cfgDelTrans" data-i="${i}">Remove</button></td></tr>`).join('')}</tbody></table></div>
+      <div class="form-row" style="margin-top:10px">
+        <label class="f">From<select id="ntFrom">${opt(names, names[0])}</select></label>
+        <label class="f">To<select id="ntTo">${opt(names, names[1])}</select></label>
+        <label class="f">Who<select id="ntRole">${opt(ROLES, 'Any user')}</select></label>
+        <label class="f">Field required<select id="ntReq"><option value="">None</option>${o.fields.filter(f => f.type !== 'Formula').map(f => `<option>${esc(f.label)}</option>`).join('')}</select></label>
+        <label class="pv"><input type="checkbox" id="ntApp"> Approval</label>
+        <button class="btn" data-act="cfgAddTrans">Add transition</button></div>
+    </div>
+  </div>`;
+}
+function cfgRules(o) {
+  const fieldNames = o.fields.map(f => f.label), sts = o.statuses.map(s => s.n);
+  const sel = (r, k, list, cur, lbl) => `<select data-in="rule" data-id="${r.id}" data-k="${k}" aria-label="${lbl}">${list}</select>`;
+  return `<div class="cfg-bar"><p class="muted small">Rules run on every ${o.name.toLowerCase()} record. Notifications use the person’s role on that record.</p><button class="btn pri sm" data-act="cfgAddRule">+ New rule</button></div>
+  ${o.rules.length ? o.rules.map(r => {
+    let tp = '';
+    if (r.when === 'status') tp = sel(r, 'p', opt(sts, r.p), r.p, 'Status');
+    else if (r.when === 'field') tp = sel(r, 'p', opt(fieldNames, r.p), r.p, 'Field');
+    else if (r.when === 'before_due' || r.when === 'past_due') tp = `<input type="text" inputmode="numeric" class="days" value="${esc(r.p)}" data-in="ruleTxt" data-id="${r.id}" data-k="p" aria-label="Days">`;
+    let ap = '';
+    if (r.then === 'notify' || r.then === 'escalate') ap = sel(r, 'role', opt(ROLES, r.role), '', 'Role') + '<span class="kw">by</span>' + sel(r, 'ch', opt(CHANNELS, r.ch), '', 'Channel');
+    else if (r.then === 'setfield') ap = sel(r, 'field', '<option value="">Choose field</option>' + opt(fieldNames.filter(n => o.fields.find(f => f.label === n).type !== 'Formula'), r.field), '', 'Field') + '<span class="kw">to</span>' + `<input type="text" value="${esc(r.val)}" data-in="ruleTxt" data-id="${r.id}" data-k="val" placeholder="Value" aria-label="Value">`;
+    else if (r.then === 'task') ap = sel(r, 'role', opt(ROLES, r.role), '', 'Role') + `<input type="text" value="${esc(r.text)}" data-in="ruleTxt" data-id="${r.id}" data-k="text" placeholder="Task description" style="flex:1;min-width:180px" aria-label="Task">`;
+    else ap = sel(r, 'hook', opt(HOOKS, r.hook), '', 'Endpoint');
+    return `<div class="rule ${r.on ? '' : 'off'}">
+      <div class="rule-line"><label class="switch"><input type="checkbox" data-in="ruleOn" data-id="${r.id}" ${r.on ? 'checked' : ''}><span></span><em class="sr">Active</em></label>
+      <span class="kw">When</span>${sel(r, 'when', Object.entries(TRIG).map(([k, v]) => `<option value="${k}" ${r.when === k ? 'selected' : ''}>${v}</option>`).join(''), '', 'Trigger')}${tp}
+      <span class="kw">then</span>${sel(r, 'then', Object.entries(ACTS).map(([k, v]) => `<option value="${k}" ${r.then === k ? 'selected' : ''}>${v}</option>`).join(''), '', 'Action')}${ap}
+      <button class="btn sm" data-act="cfgDelRule" data-id="${r.id}" style="margin-left:auto">Delete</button></div>
+      <p class="small muted rule-sum">${esc(ruleText(o, r))}${r.on ? '' : ' Paused.'}</p></div>`;
+  }).join('') : '<p class="empty">No rules yet. Add one to send notifications, escalate, or update fields automatically.</p>'}`;
+}
+function fieldInput(f) {
+  const id = 'pv-' + f.api;
+  let c;
+  switch (f.type) {
+    case 'Long text': c = `<textarea id="${id}"></textarea>`; break;
+    case 'Date': c = `<input type="date" id="${id}">`; break;
+    case 'Number': c = `<input type="text" inputmode="decimal" id="${id}">`; break;
+    case 'Picklist': c = `<select id="${id}"><option>Choose</option>${opt(f.vals, '')}</select>`; break;
+    case 'Checkbox': return `<label class="pv"><input type="checkbox" id="${id}"> ${esc(f.label)}${f.req ? ' <span class="req">*</span>' : ''}</label>${f.help ? `<span class="small muted">${esc(f.help)}</span>` : ''}`;
+    case 'User': case 'Lookup': c = `<input type="text" id="${id}" placeholder="Search ${f.type === 'User' ? 'people' : f.label.toLowerCase()}">`; break;
+    case 'Photo or file': c = `<div class="drop">Add photo or file</div>`; break;
+    case 'Formula': c = `<input type="text" id="${id}" value="Calculated" disabled>`; break;
+    default: c = `<input type="text" id="${id}">`;
+  }
+  return `<label class="f" for="${id}">${esc(f.label)}${f.req ? ' <span class="req">*</span>' : ''}${f.custom ? ' <span class="tag brand" style="font-size:10px;padding:0 6px">Custom</span>' : ''}</label>${c}${f.help ? `<span class="small muted">${esc(f.help)}</span>` : ''}`;
+}
+function cfgPreview(o) {
+  const mob = S.cfg.device === 'mobile';
+  const fs = o.fields.filter(f => !mob || f.mobile);
+  const first = o.statuses[0], next = o.trans.filter(t => t.from === first.n);
+  const form = `<div class="pv-status"><span class="tag">${esc(first.n)}</span>${next.map(t => `<button class="btn sm" title="${esc(t.role)}">Move to ${esc(t.to)}${t.approval ? ' (approval)' : ''}</button>`).join('')}</div>
+    <div class="pv-form ${mob ? 'one' : ''}">${fs.map(f => `<div class="pv-f ${f.type === 'Long text' ? 'wide' : ''}">${fieldInput(f)}</div>`).join('')}</div>`;
+  return `<div class="cfg-bar"><p class="muted small">This is the form users get once you publish. ${mob ? `${o.fields.length - fs.length} field${o.fields.length - fs.length === 1 ? ' is' : 's are'} hidden on mobile.` : ''}</p>
+    <div class="seg-ctl"><button aria-pressed="${!mob}" data-act="cfgDevice" data-v="desktop">Desktop</button><button aria-pressed="${mob}" data-act="cfgDevice" data-v="mobile">Mobile</button></div></div>
+    ${mob ? `<div class="phone" style="height:auto;min-height:560px;margin:0 auto"><div class="p-status"><span>10:42</span><span>${esc(o.name)}</span><span>64%</span></div><div class="p-body">${form}</div></div>` : `<div class="pv-desk"><h3 style="font-size:16px">New ${esc(o.name.toLowerCase())}</h3>${form}</div>`}`;
+}
+function vObjects() {
+  const C = S.cfg, o = curObj();
+  const tabs = [['fields', 'Fields', o.fields.length], ['workflow', 'Status workflow', o.statuses.length], ['rules', 'Automations', o.rules.filter(r => r.on).length], ['preview', 'Form preview', null]];
+  const body = { fields: cfgFields, workflow: cfgWorkflow, rules: cfgRules, preview: cfgPreview }[C.tab](o);
+  return `<div class="cfg">
+    <aside class="card"><div class="card-h"><h2>Objects</h2><button class="link" data-act="cfgNewObj">+ New object</button></div>
+      ${C.newObj ? `<div class="cfg-form" style="margin:12px">
+        <label class="f">Object name<input type="text" id="noName" placeholder="Singular, e.g. Vehicle check"></label>
+        <label class="f" style="margin-top:8px">Start from<select id="noTpl"><option value="simple">Simple: Open, In progress, Closed</option><option value="approval">With approval: Draft, Submitted, Approved, Rejected</option></select></label>
+        <div class="form-row" style="margin-top:10px"><button class="btn sm" data-act="cfgNewObjCancel">Cancel</button><button class="btn sm pri" data-act="cfgCreateObj">Create</button></div></div>` : ''}
+      <div>${C.objects.map(x => `<button class="cfg-obj" aria-current="${x.id === o.id}" data-act="cfgSel" data-id="${x.id}"><span><b>${esc(x.name)}</b><br><span class="small muted">${x.std ? 'Standard' : 'Custom'}, ${x.records.toLocaleString('en-IN')} records</span></span>${x.dirty ? '<span class="tag warn">Draft</span>' : ''}</button>`).join('')}</div>
+      <p class="small muted" style="padding:12px 16px;border-top:1px solid var(--line)">Build your own record types here, the way teams set up workflows in Salesforce today, without a developer.</p>
+    </aside>
+    <section class="card">
+      <div class="cfg-head">
+        <div><h2 style="font-size:20px;margin:0">${esc(o.name)}</h2><p class="small muted"><code class="api">${esc(o.std ? o.id : apiName(o.name, true))}</code>, ${o.std ? 'standard object' : 'custom object'}, ${o.version ? 'version ' + o.version + ' live' : 'not published yet'}</p></div>
+        <div style="display:flex;gap:8px;align-items:center">${o.dirty ? '<span class="tag warn">Unpublished changes</span>' : '<span class="tag pass">Up to date</span>'}<button class="btn pri" data-act="cfgPublish" ${o.dirty ? '' : 'disabled'}>Publish</button></div>
+      </div>
+      <div class="tabs" role="tablist">${tabs.map(([k, l, n]) => `<button role="tab" aria-selected="${C.tab === k}" data-act="cfgTab" data-v="${k}">${l}${n !== null ? ` <span class="tcount">${n}</span>` : ''}</button>`).join('')}</div>
+      <div class="card-b">${body}</div>
+    </section>
+  </div>`;
+}
+function cfgClick(act, el) {
+  const C = S.cfg, o = curObj(), v = id => (document.getElementById(id) || {}).value || '';
+  const touch = () => { o.dirty = true; };
+  switch (act) {
+    case 'cfgSel': C.sel = el.dataset.id; C.adding = false; return true;
+    case 'cfgTab': C.tab = el.dataset.v; C.adding = false; return true;
+    case 'cfgAdding': C.adding = true; return true;
+    case 'cfgCancel': C.adding = false; return true;
+    case 'cfgAddField': {
+      const label = v('nfLabel').trim(), type = v('nfType');
+      if (!label) { toast('Give the field a label'); return false; }
+      if (o.fields.some(f => f.label.toLowerCase() === label.toLowerCase())) { toast('A field with that label already exists'); return false; }
+      const vals = type === 'Picklist' ? v('nfVals').split(',').map(x => x.trim()).filter(Boolean) : [];
+      if (type === 'Picklist' && !vals.length) { toast('Add at least one picklist value'); return false; }
+      o.fields.push(F(label, type, { custom: true, vals, req: document.getElementById('nfReq').checked, mobile: document.getElementById('nfMob').checked, help: v('nfHelp').trim() }));
+      C.adding = false; touch(); toast(label + ' added'); return true;
+    }
+    case 'cfgDelField': { const f = o.fields[+el.dataset.i]; if (!confirm(`Delete ${f.label}? Data in this field is kept for 30 days.`)) return false; o.fields.splice(+el.dataset.i, 1); o.rules.forEach(r => { if (r.field === f.label) r.field = ''; }); touch(); return true; }
+    case 'cfgAddStatus': {
+      const n = v('nsName').trim(); if (!n) { toast('Name the status'); return false; }
+      if (o.statuses.some(s => s.n.toLowerCase() === n.toLowerCase())) { toast('That status already exists'); return false; }
+      const c = v('nsCat'), doneAt = o.statuses.findIndex(s => s.c === 'done');
+      if (c === 'done' || doneAt < 0) o.statuses.push({ n, c }); else o.statuses.splice(doneAt, 0, { n, c });
+      touch(); toast(n + ' added. Add a transition to connect it.'); return true;
+    }
+    case 'cfgDelStatus': { const s = o.statuses[+el.dataset.i]; o.statuses.splice(+el.dataset.i, 1); o.trans = o.trans.filter(t => t.from !== s.n && t.to !== s.n); touch(); return true; }
+    case 'cfgAddTrans': {
+      const from = v('ntFrom'), to = v('ntTo');
+      if (from === to) { toast('Pick two different statuses'); return false; }
+      if (o.trans.some(t => t.from === from && t.to === to)) { toast('That transition already exists'); return false; }
+      o.trans.push(T(from, to, v('ntRole'), v('ntReq'), document.getElementById('ntApp').checked)); touch(); return true;
+    }
+    case 'cfgDelTrans': o.trans.splice(+el.dataset.i, 1); touch(); return true;
+    case 'cfgAddRule': o.rules.push(R('status', o.statuses[o.statuses.length - 1].n, 'notify', { role: 'Audit owner' })); touch(); return true;
+    case 'cfgDelRule': o.rules = o.rules.filter(r => r.id !== el.dataset.id); touch(); return true;
+    case 'cfgDevice': C.device = el.dataset.v; return true;
+    case 'cfgPublish': o.version++; o.dirty = false; toast(`${o.name} version ${o.version} published`); return true;
+    case 'cfgNewObj': C.newObj = true; return true;
+    case 'cfgNewObjCancel': C.newObj = false; return true;
+    case 'cfgCreateObj': {
+      const name = v('noName').trim(); if (!name) { toast('Name the object'); return false; }
+      const id = 'c_' + apiName(name) + '_' + Date.now().toString(36);
+      const sts = v('noTpl') === 'approval' ? ST([['Draft', 'open'], ['Submitted', 'active'], ['Approved', 'done'], ['Rejected', 'done']]) : ST([['Open', 'open'], ['In progress', 'active'], ['Closed', 'done']]);
+      const trans = v('noTpl') === 'approval' ? [T('Draft', 'Submitted', 'Any user'), T('Submitted', 'Approved', 'Audit owner', '', true), T('Submitted', 'Rejected', 'Audit owner'), T('Rejected', 'Draft', 'Any user')] : [T('Open', 'In progress', 'Any user'), T('In progress', 'Closed', 'Any user')];
+      C.objects.push({ id, name, std: false, records: 0, version: 0, dirty: true, fields: [F(name + ' number', 'Formula', { api: 'name' }), F('Owner', 'User', { req: true }), F('Site', 'Lookup')], statuses: sts, trans, rules: [] });
+      C.sel = id; C.tab = 'fields'; C.newObj = false; C.adding = true; toast(name + ' created. Add your fields.'); return true;
+    }
+  }
+  return false;
+}
+function cfgChange(k, el) {
+  const o = curObj();
+  if (k === 'nfType') { document.getElementById('nfValsWrap').style.display = el.value === 'Picklist' ? '' : 'none'; return false; }
+  if (k === 'fReq' || k === 'fMob') { o.fields[+el.dataset.i][k === 'fReq' ? 'req' : 'mobile'] = el.checked; o.dirty = true; return true; }
+  if (k === 'stCat') { o.statuses[+el.dataset.i].c = el.value; o.dirty = true; return true; }
+  if (k === 'ruleOn') { o.rules.find(r => r.id === el.dataset.id).on = el.checked; o.dirty = true; return true; }
+  if (k === 'rule') {
+    const r = o.rules.find(x => x.id === el.dataset.id); r[el.dataset.k] = el.value;
+    if (el.dataset.k === 'when') r.p = el.value === 'status' ? o.statuses[0].n : el.value === 'field' ? o.fields[0].label : el.value === 'created' ? '' : '1';
+    o.dirty = true; return true;
+  }
+  return null;
+}
+function cfgInput(k, el) {
+  const o = curObj();
+  if (k === 'nfLabel') { const a = document.getElementById('nfApi'); if (a) a.textContent = apiName(el.value, true); return true; }
+  if (k === 'ruleTxt') { const r = o.rules.find(x => x.id === el.dataset.id); r[el.dataset.k] = el.value; o.dirty = true; const sum = el.closest('.rule').querySelector('.rule-sum'); if (sum) sum.textContent = ruleText(o, r); save(); return true; }
+  return false;
+}
+
+/* ---------- Schedule audit drawer ---------- */
+const SITES = [['Hoskote RC', 'South', 'Return centre'], ['Malur Hub', 'South', 'Mother hub'], ['Medchal Hub', 'South', 'Mother hub'], ['Kolar Hub', 'South', 'Delivery hub'], ['Narsingi Hub', 'South', 'Delivery hub'], ['Bhiwandi Hub', 'West', 'Mother hub'], ['Farukhnagar Hub', 'North', 'Mother hub'], ['Ulubaria RC', 'East', 'Return centre'], ['Sankrail FC', 'East', 'Fulfilment centre']];
+const AUDITORS = ['Yugantar L. Raut', 'Priya N.', 'Arjun S.', 'Neha K.', 'Ritika M.', 'Sourav D.'];
+const OWNERS = { South: 'Kavya R., South quality manager', West: 'Sneha P., West quality manager', North: 'Imran H., North quality manager', East: 'Debashis G., East quality manager' };
+const WINDOWS = ['Morning shift, 06:00 to 14:00', 'Evening shift, 14:00 to 22:00', 'Night shift, 22:00 to 06:00'];
+const ATYPES = ['Internal', 'Supplier', 'Seller', 'Certification readiness'];
+const ACATS = ['Material handling', 'Inbound process', 'Security', 'Fire and safety'];
+function sdDefault() { return { type: 'Internal', cat: 'Material handling', site: '', date: '2026-11-27', win: WINDOWS[0], lead: AUDITORS[0], co: '', owner: '', scope: '', notify: true, unann: false, err: {} }; }
+const dayDiff = (a, b) => Math.round((new Date(a + 'T00:00:00') - new Date(b + 'T00:00:00')) / 864e5);
+function fld(label, control, o = {}) {
+  return `<div class="fld ${o.wide ? 'wide' : ''} ${o.err ? 'invalid' : ''}"><label for="${o.id || ''}">${label}${o.req ? ' <span class="req">*</span>' : ''}</label>${control}${o.err ? `<span class="err">${o.err}</span>` : o.hint ? `<span class="hint">${o.hint}</span>` : ''}</div>`;
+}
+const sdSel = (k, list, cur, extra = '') => `<select id="sd-${k}" data-in="sd" data-k="${k}" ${extra}>${list.map(x => Array.isArray(x) ? `<option value="${esc(x[0])}" ${x[0] === cur ? 'selected' : ''}>${esc(x[1])}</option>` : `<option ${x === cur ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+function schedDrawer() {
+  const d = S.ui.sd, site = SITES.find(x => x[0] === d.site), zone = site ? site[1] : '';
+  const last = S.audits.filter(a => a.site === d.site && a.score != null).sort((a, b) => b.date.localeCompare(a.date))[0];
+  const openN = S.findings.filter(f => f.site === d.site && !f.closed).length;
+  const pil = S.pilots.filter(p => p.site === d.site);
+  const team = [d.lead, d.co].filter(Boolean);
+  const clash = d.date ? S.audits.filter(a => team.includes(a.auditor) && a.date === d.date) : [];
+  const week = d.date ? S.audits.filter(a => team.includes(a.auditor) && Math.abs(dayDiff(a.date, d.date)) <= 3 && a.date !== d.date) : [];
+  const owner = d.owner || (zone ? OWNERS[zone] : '');
+  const siteOpts = [['', 'Select a site']].concat(...['South', 'West', 'North', 'East'].map(z => SITES.filter(s => s[1] === z).map(s => [s[0], `${s[0]} (${z})`])));
+  let avail = '';
+  if (d.date && d.lead) {
+    if (clash.length) avail = `<div class="callout warn" role="status"><b>Conflict.</b>&nbsp;${clash.map(a => `${esc(a.auditor)} is already on ${a.id} at ${esc(a.site)} on ${fmt(a.date)}.`).join(' ')}</div>`;
+    else avail = `<div class="callout ok" role="status">${team.map(esc).join(' and ')} ${team.length > 1 ? 'are' : 'is'} free on ${fmt(d.date)}.${week.length ? ` ${week.length} other audit${week.length > 1 ? 's' : ''} within 3 days: ${week.map(a => `${esc(a.site)} on ${fmt(a.date)}`).join(', ')}.` : ''}</div>`;
+  }
+  return `<div class="scrim" data-act="closeSched"></div>
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="sdTitle">
+    <header class="dr-h"><div><span class="small muted">Audit programs, November 2026</span><h2 id="sdTitle">Schedule audit</h2></div><button class="iconbtn" data-act="closeSched" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <div class="dr-b">
+      <section class="fs"><h3 class="fs-h">Audit details</h3><div class="fs-b fgrid">
+        ${fld('Audit type', sdSel('type', ATYPES, d.type), { req: true, id: 'sd-type' })}
+        ${fld('Category', sdSel('cat', ACATS, d.cat), { req: true, id: 'sd-cat' })}
+        ${fld('Audit theme', `<input id="sd-theme" type="text" value="${esc(S.theme.name)}, v${S.version}" disabled>`, { id: 'sd-theme', hint: 'Latest published version is used' })}
+        ${fld('Program', `<input id="sd-prog" type="text" value="November 2026${zone ? ', ' + zone + ' zone' : ''}" disabled>`, { id: 'sd-prog', hint: 'Set from the site’s zone' })}
+      </div></section>
+      <section class="fs"><h3 class="fs-h">Location</h3><div class="fs-b">
+        <div class="fgrid">
+          ${fld('Site', sdSel('site', siteOpts, d.site), { req: true, id: 'sd-site', err: d.err.site })}
+          ${fld('Zone', `<input id="sd-zone" type="text" value="${zone || 'Set by site'}" disabled>`, { id: 'sd-zone' })}
+        </div>
+        ${site ? `<div class="sitecard">
+          <div><span>Site type</span><b>${esc(site[2])}</b></div>
+          <div><span>Last audit</span><b>${last ? `${fmt(last.date)}, score <span style="color:${last.score < 70 ? 'var(--nc)' : 'inherit'}">${last.score}</span>` : 'None on record'}</b></div>
+          <div><span>Open NCs</span><b style="color:${openN ? 'var(--nc)' : 'inherit'}">${openN}</b></div>
+          <div><span>Active pilots</span><b>${pil.length ? pil.map(p => p.id).join(', ') : 'None'}</b></div></div>
+          ${pil.length ? `<p class="small muted" style="margin-top:8px">${pil.map(p => `${p.id}: ${esc(p.title)}, until ${fmt(p.until)}. The auditor will see this at check-in.`).join(' ')}</p>` : ''}` : ''}
+      </div></section>
+      <section class="fs"><h3 class="fs-h">Schedule and team</h3><div class="fs-b">
+        <div class="fgrid">
+          ${fld('Planned date', `<input id="sd-date" type="date" data-in="sd" data-k="date" min="${TODAY}" max="2026-11-30" value="${d.date}">`, { req: true, id: 'sd-date', err: d.err.date, hint: 'Within the November program' })}
+          ${fld('Shift window', sdSel('win', WINDOWS, d.win), { req: true, id: 'sd-win' })}
+          ${fld('Lead auditor', sdSel('lead', AUDITORS, d.lead), { req: true, id: 'sd-lead' })}
+          ${fld('Co-auditor', sdSel('co', [['', 'None']].concat(AUDITORS.filter(a => a !== d.lead).map(a => [a, a])), d.co), { id: 'sd-co' })}
+          ${fld('Audit owner', sdSel('owner', [['', zone ? OWNERS[zone] : 'Set by site']].concat(Object.values(OWNERS).filter(o => o !== (zone ? OWNERS[zone] : '')).map(o => [o, o])), d.owner), { id: 'sd-owner', hint: 'Reviews findings and approves CAPA', wide: true })}
+        </div>${avail}
+      </div></section>
+      <section class="fs"><h3 class="fs-h">Scope and notice</h3><div class="fs-b">
+        ${fld('Scope', `<textarea id="sd-scope" data-in="sdTxt" rows="3" placeholder="Docks, areas or processes in scope. Leave empty to audit the full theme.">${esc(d.scope)}</textarea>`, { wide: true, id: 'sd-scope' })}
+        <label class="chk"><input type="checkbox" data-in="sd" data-k="unann" ${d.unann ? 'checked' : ''}><span><b>Unannounced audit</b><br><span class="small muted">The site is not told in advance.</span></span></label>
+        <label class="chk"><input type="checkbox" data-in="sd" data-k="notify" ${d.notify && !d.unann ? 'checked' : ''} ${d.unann ? 'disabled' : ''}><span><b>Notify the site manager 48 hours before</b><br><span class="small muted">${d.unann ? 'Off for unannounced audits.' : 'Sent by email with the date, shift and audit team.'}</span></span></label>
+      </div></section>
+    </div>
+    <footer class="dr-f"><span class="small muted"><span class="req">*</span> Required</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="closeSched">Cancel</button><button class="btn" data-act="schedSave" data-v="Plan">Save as draft</button><button class="btn pri" data-act="schedSave" data-v="Scheduled">Schedule audit</button></div></footer>
+  </aside>`;
+}
+function schedSave(stage) {
+  const d = S.ui.sd; d.err = {};
+  if (!d.site) d.err.site = 'Select a site.';
+  if (stage === 'Scheduled' && (!d.date || d.date < TODAY || d.date > '2026-11-30')) d.err.date = 'Pick a date between ' + fmt(TODAY) + ' and 30 Nov.';
+  if (Object.keys(d.err).length) return false;
+  const site = SITES.find(x => x[0] === d.site), zone = site[1];
+  const a = { id: 'AUD-' + (S.nextA++), title: d.cat, site: d.site, zone, auditor: d.lead, co: d.co, owner: d.owner || OWNERS[zone], type: d.type, win: d.win, scope: d.scope, unann: d.unann, date: d.date || TODAY, stage, score: null, results: {}, log: [] };
+  a.log.push({ t: tick(), m: `${stage === 'Plan' ? 'Saved as draft' : 'Scheduled'} in the November ${zone} program. ${d.win}.` });
+  if (stage === 'Scheduled' && d.notify && !d.unann) a.log.push({ t: tick(), m: `Site manager notification set for ${fmt(addDays(a.date, -2))}.` });
+  S.audits.push(a); S.ui.sched = false;
+  toast(`${a.id} ${stage === 'Plan' ? 'saved as draft' : 'scheduled for ' + fmt(a.date)}`);
+  return true;
+}
+
+/* ---------- Schema explorer ---------- */
+const MODCOL = { Core: '#5B6B7B', Audit: '#2C5CC5', CAPA: '#C0392E', Inspection: '#0F8B8D', Change: '#C98F00', Training: '#7A4FC2', Fraud: '#8A5A3C', Custom: '#1E8E5A' };
+const SCH_OBJ = {
+  zone: ['Zone', 'Core', 'South, West, North and East. Each has a quality manager.'],
+  site: ['Site', 'Core', 'Hubs, return centres and fulfilment centres, geo-tagged.'],
+  user: ['User', 'Core', 'Synced from HRMS nightly. Sign-in through Google or Entra ID.'],
+  seller: ['Seller', 'Core', 'Seller or supplier account, with its grade.'],
+  program: ['Audit program', 'Audit', 'Monthly plan of audits for one zone.'],
+  theme: ['Audit theme', 'Audit', 'Versioned checklist with weights and NC rules.'],
+  checkpoint: ['Checkpoint', 'Audit', 'One line of a theme: weight, review method, impact.'],
+  audit: ['Audit', 'Audit', 'One visit to one site, with its score.'],
+  result: ['Checkpoint result', 'Audit', 'Pass, NC or N/A for one checkpoint in one audit, with photos.'],
+  finding: ['Finding', 'CAPA', 'Created automatically from every NC.'],
+  action: ['CAPA action', 'CAPA', 'Containment, investigation, corrective or preventive action.'],
+  doc: ['Control document', 'Change', 'SOPs and specs under revision control.'],
+  pilot: ['PCR / PDR', 'Change', 'Change or deviation request. Active pilots suppress NCs.'],
+  kaizen: ['Kaizen', 'Change', 'Improvement raised by auditors or operations.'],
+  target: ['Inspection target', 'Inspection', 'FSN, vendor, brand, sampling size and AQL.'],
+  inspection: ['Inspection', 'Inspection', 'Sampling run triggered by a seller slot.'],
+  iresult: ['Inspection reading', 'Inspection', 'Measurement, attribute or grade for one sample.'],
+  fraud: ['Fraud case', 'Fraud', 'Raised on ground visits, reviewed by Trust and Safety.'],
+  tprogram: ['Training program', 'Training', 'Versioned course linked to a control document.'],
+  trecord: ['Training record', 'Training', 'One employee on one program, with assessment scores.']
+};
+const SCH_LINKS = [
+  ['site', 'zone', 'zone', 'lookup'], ['program', 'zone', 'zone', 'lookup'],
+  ['audit', 'program', 'audit_program', 'master'], ['audit', 'theme', 'audit_theme', 'lookup'], ['audit', 'site', 'site', 'lookup'], ['audit', 'user', 'lead_auditor', 'lookup'],
+  ['checkpoint', 'theme', 'audit_theme', 'master'],
+  ['result', 'audit', 'audit', 'master'], ['result', 'checkpoint', 'checkpoint', 'lookup'],
+  ['finding', 'audit', 'audit', 'master'], ['finding', 'result', 'checkpoint_result', 'lookup'], ['finding', 'user', 'owner', 'lookup'],
+  ['action', 'finding', 'finding', 'master'], ['action', 'user', 'assignee', 'lookup'],
+  ['pilot', 'site', 'site', 'lookup'], ['pilot', 'checkpoint', 'checkpoint', 'lookup'], ['pilot', 'doc', 'control_document', 'lookup'],
+  ['kaizen', 'finding', 'source_finding', 'lookup'], ['kaizen', 'pilot', 'linked_pcr', 'lookup'], ['kaizen', 'site', 'site', 'lookup'],
+  ['target', 'seller', 'seller', 'lookup'], ['inspection', 'target', 'inspection_target', 'master'], ['inspection', 'site', 'site', 'lookup'], ['iresult', 'inspection', 'inspection', 'master'],
+  ['fraud', 'site', 'site', 'lookup'], ['fraud', 'seller', 'seller', 'lookup'], ['fraud', 'user', 'raised_by', 'lookup'],
+  ['tprogram', 'doc', 'control_document', 'lookup'], ['trecord', 'tprogram', 'training_program', 'master'], ['trecord', 'user', 'employee', 'lookup']
+];
+const SELF_LINKS = { audit: 'follow_up_of: a follow-up audit points to the audit that triggered it' };
+const CFG_MAP = { audit: 'audit', finding: 'finding', inspection: 'inspection', kaizen: 'kaizen', trecord: 'training' };
+function schModel() {
+  const objs = {}; Object.entries(SCH_OBJ).forEach(([k, v]) => objs[k] = { id: k, n: v[0], m: v[1], d: v[2] });
+  const links = SCH_LINKS.map(([c, p, f, t]) => ({ c, p, f, t }));
+  Object.entries(CFG_MAP).forEach(([sid, cid]) => { const o = S.cfg.objects.find(x => x.id === cid); if (o) { objs[sid].records = o.records; objs[sid].cfg = cid; objs[sid].custom = o.fields.filter(f => f.custom).length; } });
+  S.cfg.objects.filter(o => !o.std).forEach(o => {
+    objs[o.id] = { id: o.id, n: o.name, m: 'Custom', d: 'Custom object created in Configuration.', records: o.records, cfg: o.id, custom: o.fields.length };
+    o.fields.forEach(f => {
+      if (f.type === 'User') links.push({ c: o.id, p: 'user', f: f.api, t: 'lookup' });
+      if (f.type === 'Lookup' && /site/i.test(f.label)) links.push({ c: o.id, p: 'site', f: f.api, t: 'lookup' });
+    });
+  });
+  return { objs, links };
+}
+function sxPath(M, a, b) {
+  if (a === b) return [a];
+  const adj = {}; M.links.forEach(l => { (adj[l.c] = adj[l.c] || []).push([l.p, l]); (adj[l.p] = adj[l.p] || []).push([l.c, l]); });
+  const prev = { [a]: null }, q = [a];
+  while (q.length) { const x = q.shift(); for (const [y, l] of adj[x] || []) if (!(y in prev)) { prev[y] = [x, l]; if (y === b) { q.length = 0; break; } q.push(y); } }
+  if (!(b in prev)) return null;
+  const out = [b]; let cur = b;
+  while (prev[cur]) { const [x, l] = prev[cur]; out.unshift(l); out.unshift(x); cur = x; }
+  return out;
+}
+function sxNode(o, x, y, w, h, center) {
+  const col = MODCOL[o.m];
+  return `<g class="sx-node ${center ? 'center' : ''}" ${center ? '' : `role="button" tabindex="0" data-act="sxFocus" data-id="${o.id}" aria-label="Focus on ${esc(o.n)}"`}>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="var(--surface)" stroke="${center ? 'var(--brand)' : 'var(--line)'}" stroke-width="${center ? 2 : 1.2}"/>
+    <rect x="${x}" y="${y}" width="5" height="${h}" rx="2" fill="${col}"/>
+    <text x="${x + 16}" y="${y + h / 2 - 3}" font-size="${center ? 15 : 13}" font-weight="700" fill="var(--ink)">${esc(o.n.length > 22 ? o.n.slice(0, 21) + '…' : o.n)}</text>
+    <text x="${x + 16}" y="${y + h / 2 + 14}" font-size="11" fill="var(--ink-2)">${esc(o.m)}${o.records != null ? ', ' + o.records.toLocaleString('en-IN') + ' records' : ''}</text></g>`;
+}
+function sxGraph(M, id) {
+  const ups = M.links.filter(l => l.c === id && l.p !== id), downs = M.links.filter(l => l.p === id && l.c !== id);
+  const W = 920, NW = 190, NH = 52, GAP = 70, rows = Math.max(ups.length, downs.length, 1);
+  const H = Math.max(220, rows * GAP + 50), cy = H / 2, CW = 220, CH = 70, cx0 = (W - CW) / 2;
+  const colY = (n, i) => cy - ((n - 1) * GAP) / 2 + i * GAP;
+  let edges = '', nodes = '';
+  ups.forEach((l, i) => {
+    const y = colY(ups.length, i), x1 = 20 + NW, x2 = cx0;
+    edges += `<path d="M${x2} ${cy}C${x2 - 80} ${cy} ${x1 + 80} ${y} ${x1} ${y}" fill="none" stroke="var(--ink-2)" stroke-width="${l.t === 'master' ? 2 : 1.3}" ${l.t === 'master' ? '' : 'stroke-dasharray="5 4"'} marker-end="url(#sxArr)"/>
+      <text x="${x1 + 8}" y="${y - 7}" font-size="11" fill="var(--ink-2)" font-family="ui-monospace,Menlo,Consolas,monospace">${esc(l.f)}</text>`;
+    nodes += sxNode(M.objs[l.p], 20, y - NH / 2, NW, NH);
+  });
+  downs.forEach((l, i) => {
+    const y = colY(downs.length, i), x1 = W - 20 - NW, x2 = cx0 + CW;
+    edges += `<path d="M${x1} ${y}C${x1 - 80} ${y} ${x2 + 80} ${cy} ${x2} ${cy}" fill="none" stroke="var(--ink-2)" stroke-width="${l.t === 'master' ? 2 : 1.3}" ${l.t === 'master' ? '' : 'stroke-dasharray="5 4"'} marker-end="url(#sxArr)"/>
+      <text x="${x1 - 8}" y="${y - 7}" text-anchor="end" font-size="11" fill="var(--ink-2)" font-family="ui-monospace,Menlo,Consolas,monospace">${esc(l.f)}</text>`;
+    nodes += sxNode(M.objs[l.c], x1, y - NH / 2, NW, NH);
+  });
+  const lbl = (x, t) => `<text x="${x}" y="22" font-size="11" font-weight="700" letter-spacing=".06em" fill="var(--ink-2)">${t}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H + 10}" width="100%" style="min-width:760px;display:block" role="group" aria-label="${esc(M.objs[id].n)} relationships">
+    <defs><marker id="sxArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink-2)"/></marker></defs>
+    ${lbl(20, 'BELONGS TO (' + ups.length + ')')}<text x="${W - 20}" y="22" text-anchor="end" font-size="11" font-weight="700" letter-spacing=".06em" fill="var(--ink-2)">HAS MANY (${downs.length})</text>
+    ${edges}${nodes}${sxNode(M.objs[id], cx0, cy - CH / 2, CW, CH, true)}
+    ${!ups.length ? `<text x="${20 + NW / 2}" y="${cy + 4}" text-anchor="middle" font-size="12" fill="var(--ink-2)">Top-level object</text>` : ''}
+    ${!downs.length ? `<text x="${W - 20 - NW / 2}" y="${cy + 4}" text-anchor="middle" font-size="12" fill="var(--ink-2)">Nothing links here</text>` : ''}
+  </svg>`;
+}
+function vSchema() {
+  const C = S.cfg, M = schModel();
+  if (!M.objs[C.sx]) C.sx = 'finding';
+  const o = M.objs[C.sx], ups = M.links.filter(l => l.c === o.id && l.p !== o.id), downs = M.links.filter(l => l.p === o.id && l.c !== o.id);
+  const mods = [...new Set(Object.values(M.objs).map(x => x.m))];
+  const from = M.objs[C.sxFrom] ? C.sxFrom : 'trecord', to = M.objs[C.sxTo] ? C.sxTo : 'finding';
+  const path = sxPath(M, from, to);
+  const objOpts = cur => Object.values(M.objs).sort((a, b) => a.n.localeCompare(b.n)).map(x => `<option value="${x.id}" ${x.id === cur ? 'selected' : ''}>${esc(x.n)}</option>`).join('');
+  let pathHtml = '<p class="muted small">These objects aren’t connected.</p>';
+  if (path) {
+    pathHtml = '<div class="sx-path">' + path.map(p => typeof p === 'string'
+      ? `<button class="sx-chip" data-act="sxFocus" data-id="${p}" style="border-left-color:${MODCOL[M.objs[p].m]}">${esc(M.objs[p].n)}</button>`
+      : `<span class="sx-hop"><code class="api">${esc(p.f)}</code><span class="small muted">${p.t === 'master' ? 'master-detail' : 'lookup'}</span></span>`).join('') + '</div>';
+    const objsOnly = path.filter(p => typeof p === 'string');
+    pathHtml += `<p class="small muted" style="margin-top:8px">${objsOnly.length - 1} hop${objsOnly.length === 2 ? '' : 's'}. A report or automation rule can reach ${esc(M.objs[to].n)} fields from ${esc(M.objs[from].n)} along this path.</p>`;
+  }
+  return `<div class="sx">
+    <aside class="card"><div class="card-h"><h2>Objects</h2><span class="small muted">${Object.keys(M.objs).length}</span></div>
+      <div style="padding:10px 12px;border-bottom:1px solid var(--line)"><input type="text" data-in="sxQ" placeholder="Filter objects" aria-label="Filter objects" style="width:100%"></div>
+      <div class="sx-list">${mods.map(m => `<div class="sx-mod" data-mod="${m}"><div class="sx-modh"><i style="background:${MODCOL[m]}"></i>${m}</div>${Object.values(M.objs).filter(x => x.m === m).map(x => `<button class="sx-item" data-act="sxFocus" data-id="${x.id}" data-name="${esc(x.n.toLowerCase())}" aria-current="${x.id === o.id}">${esc(x.n)}</button>`).join('')}</div>`).join('')}</div>
+    </aside>
+    <div style="min-width:0;display:flex;flex-direction:column;gap:16px">
+      <section class="card"><div class="card-h"><h2>Relationships</h2><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+        <span class="sx-legend"><svg width="30" height="8" aria-hidden="true"><path d="M0 4H30" stroke="var(--ink-2)" stroke-width="2"/></svg>Master-detail: child is deleted with its parent</span>
+        <span class="sx-legend"><svg width="30" height="8" aria-hidden="true"><path d="M0 4H30" stroke="var(--ink-2)" stroke-width="1.3" stroke-dasharray="5 4"/></svg>Lookup</span>
+        ${C.sxHist && C.sxHist.length ? '<button class="link" data-act="sxBack">Back</button>' : ''}</div></div>
+        <div class="card-b scroll" style="padding:12px 16px">${sxGraph(M, o.id)}</div>
+        <p class="small muted" style="padding:0 20px 14px">Click any object to move the focus to it. Arrows point from the record that holds the field to the record it refers to.</p>
+      </section>
+      <div class="grid2" style="margin-top:0">
+        <section class="card"><div class="card-h"><h2>${esc(o.n)}</h2>${o.cfg ? `<button class="link" data-act="sxOpenCfg" data-id="${o.cfg}">Fields and workflow</button>` : ''}</div><div class="card-b">
+          <p>${esc(o.d)}</p>
+          <p class="small muted" style="margin-top:4px"><span class="tag" style="border-left:4px solid ${MODCOL[o.m]}">${o.m}</span>${o.records != null ? ` ${o.records.toLocaleString('en-IN')} records` : ''}${o.custom ? `, ${o.custom} custom field${o.custom === 1 ? '' : 's'}` : ''}</p>
+          <h3 style="margin-top:14px">Belongs to</h3>${ups.length ? `<table><tbody>${ups.map(l => `<tr><td><code class="api">${esc(l.f)}</code></td><td><button class="link" data-act="sxFocus" data-id="${l.p}">${esc(M.objs[l.p].n)}</button></td><td class="small muted">${l.t === 'master' ? 'Master-detail, required' : 'Lookup'}</td></tr>`).join('')}</tbody></table>` : '<p class="muted small">Nothing. This is a top-level object.</p>'}
+          <h3 style="margin-top:14px">Has many</h3>${downs.length ? `<table><tbody>${downs.map(l => `<tr><td><button class="link" data-act="sxFocus" data-id="${l.c}">${esc(M.objs[l.c].n)}</button></td><td><code class="api">${esc(l.f)}</code></td><td class="small muted">${l.t === 'master' ? 'Deleted with this record' : 'Kept if this is deleted'}</td></tr>`).join('')}</tbody></table>` : '<p class="muted small">No other object points here.</p>'}
+          ${SELF_LINKS[o.id] ? `<p class="small muted" style="margin-top:10px">Also links to itself through ${esc(SELF_LINKS[o.id])}.</p>` : ''}
+        </div></section>
+        <section class="card"><div class="card-h"><h2>Path finder</h2></div><div class="card-b">
+          <p class="small muted">How does one object reach another? Useful when designing reports and automation rules.</p>
+          <div class="form-row" style="margin:12px 0">
+            <label class="f" style="flex:1">From<select data-in="sxFrom">${objOpts(from)}</select></label>
+            <label class="f" style="flex:1">To<select data-in="sxTo">${objOpts(to)}</select></label>
+          </div>${pathHtml}
+        </div></section>
+      </div>
+    </div>
+  </div>`;
+}
+function vConfig() {
+  const mode = S.cfg.mode || 'objects';
+  return `<div class="cfg-top"><div class="seg-ctl" role="group" aria-label="Configuration view"><button aria-pressed="${mode === 'objects'}" data-act="sxMode" data-v="objects">Objects and workflows</button><button aria-pressed="${mode === 'schema'}" data-act="sxMode" data-v="schema">Schema explorer</button></div>
+    <span class="small muted">${mode === 'schema' ? 'How every object in ZenithQMS links together.' : 'Changes are drafts until you publish them.'}</span></div>
+    ${mode === 'schema' ? vSchema() : vObjects()}`;
+}
+function sxClick(act, el) {
+  const C = S.cfg;
+  if (act === 'sxMode') { C.mode = el.dataset.v; return true; }
+  if (act === 'sxFocus') { if (C.sx && C.sx !== el.dataset.id) { C.sxHist = (C.sxHist || []).concat(C.sx).slice(-20); } C.sx = el.dataset.id; C.mode = 'schema'; return true; }
+  if (act === 'sxBack') { C.sx = (C.sxHist || []).pop() || C.sx; return true; }
+  if (act === 'sxOpenCfg') { C.mode = 'objects'; C.sel = el.dataset.id; C.tab = 'fields'; return true; }
+  return false;
+}
+
+/* ---------- Login ---------- */
+const DEMO = { email: 'quality.admin@flipkart.com', pass: 'Zenith@2026' };
+let AUTH = false;
+try { AUTH = sessionStorage.getItem('zqms-auth') === '1'; } catch (e) {}
+const G_ICON = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg>';
+const MS_ICON = '<svg width="16" height="16" viewBox="0 0 21 21" aria-hidden="true"><path fill="#F25022" d="M0 0h10v10H0z"/><path fill="#7FBA00" d="M11 0h10v10H11z"/><path fill="#00A4EF" d="M0 11h10v10H0z"/><path fill="#FFB900" d="M11 11h10v10H11z"/></svg>';
+function renderLogin(err) {
+  const logo = (document.querySelector('.nav-rail .logo img') || {}).src || '';
+  document.getElementById('login').innerHTML = `<div class="login">
+    <section class="lg-brand">
+      <div class="lg-mark">${logo ? `<span class="lg-logo"><img src="${logo}" alt="Zenith logo"></span>` : ''}<span>Zenith<b>QMS</b></span></div>
+      <div class="lg-copy">
+        <h1>Quality, from the dock to closure.</h1>
+        <p>Audits, findings, CAPA and inspections for every hub, return centre and fulfilment centre, in one place.</p>
+        <ul class="lg-points">
+          <li><b>Offline audits</b><span>Auditors work on the phone with no network and sync later.</span></li>
+          <li><b>SLA-driven CAPA</b><span>Reminders and escalations run on their own.</span></li>
+          <li><b>Configurable</b><span>Add fields, statuses and rules without a developer.</span></li>
+        </ul>
+      </div>
+      <p class="lg-foot">Prototype for Flipkart Quality. Powered by Zenith CXI.</p>
+    </section>
+    <section class="lg-main">
+      <form class="lg-card" id="lgForm" novalidate>
+        <h2>Sign in</h2>
+        <p class="muted">Use your Flipkart account.</p>
+        <div class="lg-sso">
+          <button type="button" class="btn lg-btn" data-act="lgSso" data-v="Google">${G_ICON} Continue with Google</button>
+          <button type="button" class="btn lg-btn" data-act="lgSso" data-v="Microsoft">${MS_ICON} Continue with Microsoft</button>
+        </div>
+        <div class="lg-or"><span>or sign in with email</span></div>
+        <div class="fld"><label for="lgEmail">Work email</label><input id="lgEmail" type="email" autocomplete="username" placeholder="name@flipkart.com" required></div>
+        <div class="fld" style="margin-top:14px"><div class="lg-row"><label for="lgPass">Password</label><button type="button" class="link" data-act="lgForgot">Forgot password?</button></div>
+          <div class="lg-pass"><input id="lgPass" type="password" autocomplete="current-password" required><button type="button" class="link" data-act="lgShow" aria-controls="lgPass">Show</button></div></div>
+        <label class="chk" style="margin-top:4px"><input type="checkbox" id="lgKeep"> <span>Keep me signed in on this device</span></label>
+        ${err ? `<div class="lg-err" role="alert">${err}</div>` : ''}
+        <button type="submit" class="btn pri lg-submit">Sign in</button>
+        <div class="lg-demo"><span><b>Demo account</b><br><code class="api">${DEMO.email}</code><br><code class="api">${DEMO.pass}</code></span><button type="button" class="btn sm" data-act="lgFill">Fill in</button></div>
+      </form>
+      <p class="small muted lg-legal">Access is logged. Use of ZenithQMS is subject to Flipkart’s information security policy.</p>
+    </section>
+  </div>`;
+  const f = document.getElementById('lgForm');
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const em = document.getElementById('lgEmail').value.trim().toLowerCase(), pw = document.getElementById('lgPass').value;
+    if (!em || !pw) return renderLoginKeep('Enter your work email and password.', em);
+    if (em !== DEMO.email || pw !== DEMO.pass) return renderLoginKeep('That email and password don’t match. Use the demo account below.', em);
+    signIn();
+  });
+  setTimeout(() => { const e = document.getElementById(err ? 'lgPass' : 'lgEmail'); if (e) e.focus(); }, 0);
+}
+function renderLoginKeep(err, em) { renderLogin(err); document.getElementById('lgEmail').value = em || ''; document.getElementById(em ? 'lgPass' : 'lgEmail').focus(); }
+function signIn() {
+  AUTH = true; try { sessionStorage.setItem('zqms-auth', '1'); } catch (e) {}
+  S.ui.sched = false;
+  if (location.hash !== '#overview') history.replaceState(null, '', '#overview');
+  showAuth(); render(); toast('Signed in as Quality admin');
+}
+function signOut() { AUTH = false; try { sessionStorage.removeItem('zqms-auth'); } catch (e) {} showAuth(); }
+function showAuth() {
+  document.getElementById('login').hidden = AUTH;
+  document.querySelector('.app').hidden = !AUTH;
+  if (!AUTH) { document.getElementById('login').innerHTML = ''; renderLogin(); }
+}
+function lgClick(act, el) {
+  if (act === 'lgFill') { document.getElementById('lgEmail').value = DEMO.email; document.getElementById('lgPass').value = DEMO.pass; document.querySelector('.lg-submit').focus(); }
+  if (act === 'lgShow') { const p = document.getElementById('lgPass'); const show = p.type === 'password'; p.type = show ? 'text' : 'password'; el.textContent = show ? 'Hide' : 'Show'; }
+  if (act === 'lgForgot') toast('Ask your ZenithQMS admin to reset it');
+  if (act === 'lgSso') { el.disabled = true; el.innerHTML = 'Redirecting to ' + el.dataset.v + '…'; setTimeout(signIn, 700); }
+}
+
+/* ---------- App shell ---------- */
+const VIEWS = { overview: vOverview, programs: vPrograms, audit: vAudit, auditor: vAuditor, findings: vFindings, themes: vThemes, configure: vConfig };
+const TITLES = { overview: ['Quality overview', 'November 2026'], programs: ['Audit programs', 'Plan and schedule'], audit: ['Audit detail', ''], auditor: ['Auditor app', 'Offline-first execution'], findings: ['Findings and CAPA', ''], themes: ['Audit themes', 'Scoring and NC rules'], configure: ['Configuration', 'Objects, fields, workflows and automations'] };
+function render() {
+  const v = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'overview';
+  document.querySelectorAll('.nav-rail a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false'));
+  const n = S.findings.filter(overdue).length;
+  const b = document.getElementById('bellN'); b.textContent = n || ''; b.style.display = n ? '' : 'none';
+  document.getElementById('tbTitle').textContent = TITLES[v][0];
+  document.getElementById('tbCrumb').textContent = TITLES[v][1];
+  const z = S.ui.zone || 'All';
+  document.getElementById('filters').innerHTML = v === 'overview' ? `<div class="filterbar">
+    <span class="fchip">This month</span><span class="fsep"></span>
+    <label class="fchip">Zone: <select data-in="zone">${['All', 'South', 'West', 'North', 'East'].map(x => `<option value="${x}" ${x === z ? 'selected' : ''}>${x === 'All' ? 'All zones' : x}</option>`).join('')}</select></label>
+    <span class="fchip">Theme: <b>Material handling</b></span>
+    <span class="fchip">Function: <b>All</b></span>
+    <a class="btn sm" href="#audit">Recent activity</a></div>` : '';
+  document.getElementById('main').innerHTML = VIEWS[v]();
+  document.body.style.overflow = v === 'programs' && S.ui.sched ? 'hidden' : '';
+  save();
+}
+let toastT;
+function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
+function go(h) { if (location.hash === '#' + h) render(); else location.hash = h; }
+
+function queue(m) { if (S.mob.offline) S.mob.queue.push({ t: tick(), m }); }
+function suggest(c, r) {
+  const t = (r.obs || '').toLowerCase();
+  if (!t.trim()) { r.sugg = 'Add a short note first, so the suggestion has something to work from.'; return; }
+  let type = c.w >= 2 ? 'Major' : 'Minor';
+  if (/minor|slight|one |single|cosmetic|small/.test(t)) type = 'Minor';
+  if (/short|no |not |missing|broken|expired|unsafe|damag|wrong|thrown/.test(t) && c.w >= 2) type = 'Major';
+  let fn = FN[c.area];
+  if (/cctv|camera|tote|theft|seal/.test(t)) fn = 'Security';
+  if (/extinguisher|fire|injur|unsafe/.test(t)) fn = 'EHS';
+  if (/pallet|dock|trolley|leveller|leveler/.test(t)) fn = 'Facilities';
+  r.type = type; r.fn = fn;
+  r.sugg = `Suggested ${type}, owned by ${fn}, from the checkpoint’s weight and your note. Change it if it’s wrong.`;
+}
+function finalize(a) {
+  a.score = scoreOf(a.results);
+  const ncs = S.theme.cps.filter(c => a.results[c.id]?.r === 'nc');
+  ncs.forEach(c => {
+    const r = a.results[c.id], type = r.type || (c.w >= 2 ? 'Major' : 'Minor'), rule = S.rules[type];
+    S.findings.unshift({ id: 'F-' + (S.nextF++), audit: a.id, cp: c.id, cpTitle: c.title, area: c.area, site: a.site, fn: r.fn || FN[c.area], type, obs: r.obs || 'No observation recorded.', raised: TODAY, due: addDays(TODAY, rule.days), rootCause: '', photos: r.photos || 0, closed: false, actions: rule.actions.map(n => ({ name: n, text: '', status: 'open', note: '' })) });
+  });
+  a.stage = ncs.length ? 'Respond' : 'Ready for closure';
+  addLog(a, `Audit synced. Score ${a.score}. ${ncs.length} NC${ncs.length === 1 ? '' : 's'} raised as findings.`);
+  let fu = null;
+  if (a.score < 70) {
+    fu = { id: 'AUD-' + (S.nextA++), title: 'Follow-up: ' + a.title.toLowerCase(), site: a.site, zone: a.zone, auditor: a.auditor, date: addDays(TODAY, 4), stage: 'Scheduled', score: null, results: {}, log: [], followOf: a.id };
+    S.audits.push(fu);
+    addLog(a, `Score below 70. Follow-up ${fu.id} scheduled for ${fmt(fu.date)}.`);
+  }
+  S.mob.result = { score: a.score, ncs: ncs.length, fu: fu && fu.id };
+  if (ncs.length) S.sel.finding = S.findings[0].id;
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const act = el.dataset.act, a = audit('AUD-718986'), m = S.mob;
+  const c = S.theme.cps[m.idx];
+  if (act.startsWith('lg')) { lgClick(act, el); return; }
+  if (act === 'signout') { signOut(); return; }
+  if (act === 'openSched') { S.ui.sd = sdDefault(); S.ui.sched = true; go('programs'); setTimeout(() => { const f = document.getElementById('sd-site'); if (f) f.focus(); }, 0); return; }
+  if (act === 'closeSched') { S.ui.sched = false; render(); return; }
+  if (act === 'schedSave') { schedSave(el.dataset.v); render(); if (S.ui.sched) { const f = document.querySelector('.fld.invalid select, .fld.invalid input'); if (f) f.focus(); } return; }
+  if (act.startsWith('sx')) { if (sxClick(act, el)) render(); return; }
+  if (act.startsWith('cfg')) { if (cfgClick(act, el)) render(); return; }
+  switch (act) {
+    case 'reset': if (confirm('Reset all demo data?')) { S = seed(); S.cfg = cfgSeed(); go('overview'); toast('Demo data reset'); } return;
+    case 'openFinding': S.sel.finding = el.dataset.id; S.ui.fTab = finding(el.dataset.id).closed ? 'closed' : 'open'; S.ui.check = null; go('findings'); return;
+    case 'openAudit': S.sel.audit = el.dataset.id; go('audit'); return;
+    case 'goto': go(el.dataset.v || 'auditor'); return;
+    case 'fTabGo': S.ui.fTab = el.dataset.v || 'open'; { const l = S.findings.filter(f => S.ui.fTab === 'late' ? overdue(f) : !f.closed); if (l[0]) S.sel.finding = l[0].id; } S.ui.check = null; go('findings'); return;
+    case 'bell': S.ui.fTab = 'late'; { const l = S.findings.filter(overdue); if (l[0]) S.sel.finding = l[0].id; } go('findings'); return;
+    case 'selF': S.sel.finding = el.dataset.id; S.ui.check = null; break;
+    case 'fTab': S.ui.fTab = el.dataset.v; { const l = S.findings.filter(f => el.dataset.v === 'closed' ? f.closed : el.dataset.v === 'late' ? overdue(f) : !f.closed); if (l[0]) S.sel.finding = l[0].id; } S.ui.check = null; break;
+    case 'role': S.ui.role = el.dataset.v; S.ui.check = null; break;
+    case 'net':
+      m.offline = !m.offline;
+      if (!m.offline) {
+        const n = m.queue.length; m.queue = [];
+        if (m.pending) { m.pending = false; finalize(a); }
+        toast(n ? `Synced ${n} change${n === 1 ? '' : 's'}` : 'Online');
+      } else toast('Offline. Changes will queue on the phone.');
+      break;
+    case 'checkin': a.checkedIn = tick(); addLog(a, 'Checked in at ' + a.site + ' (location captured).'); queue('Checked in at ' + a.site); m.screen = 'cp'; m.idx = 0; break;
+    case 'res': {
+      const r = a.results[c.id] = a.results[c.id] || {};
+      r.r = el.dataset.v;
+      if (r.r === 'nc' && !r.type) { r.type = c.w >= 2 ? 'Major' : 'Minor'; r.fn = FN[c.area]; }
+      queue(`Checkpoint ${m.idx + 1}: ${r.r === 'nc' ? 'NC' : r.r === 'na' ? 'N/A' : 'pass'}`);
+      break;
+    }
+    case 'suggest': suggest(c, a.results[c.id]); break;
+    case 'photo': { const r = a.results[c.id]; r.photos = (r.photos || 0) + 1; queue(`Checkpoint ${m.idx + 1}: photo added`); break; }
+    case 'next': m.idx = Math.min(S.theme.cps.length - 1, m.idx + 1); break;
+    case 'prev': m.idx = Math.max(0, m.idx - 1); break;
+    case 'review': m.screen = 'review'; break;
+    case 'backcp': m.screen = 'cp'; break;
+    case 'submit':
+      a.checkedOut = tick(); a.stage = 'In progress'; addLog(a, 'Checked out and submitted from the phone.');
+      if (m.offline) { m.pending = true; queue('Audit submitted for sync'); }
+      else finalize(a);
+      m.screen = 'done'; break;
+    case 'mRestart':
+      Object.assign(a, { results: {}, stage: 'In progress', score: null, checkedIn: null, checkedOut: null });
+      S.findings = S.findings.filter(f => f.audit !== 'AUD-718986');
+      S.audits = S.audits.filter(x => x.followOf !== 'AUD-718986');
+      Object.assign(m, { screen: 'checkin', idx: 0, offline: true, queue: [], pending: false, result: null });
+      addLog(a, 'Audit restarted for the demo.'); break;
+    case 'checkResp': { const f = finding(S.sel.finding); S.ui.check = { id: f.id, issues: checkResp(f) }; break; }
+    case 'submitResp': {
+      const f = finding(S.sel.finding);
+      const issues = checkResp(f);
+      const forced = S.ui.check && S.ui.check.id === f.id && S.ui.check.issues.length;
+      if (issues.length && !forced) { S.ui.check = { id: f.id, issues }; break; }
+      let n = 0; f.actions.forEach(x => { if ((x.status === 'open' || x.status === 'rejected') && x.text.trim()) { x.status = 'submitted'; n++; } });
+      S.ui.check = null;
+      const au = audit(f.audit); if (au) { addLog(au, `${f.id}: response submitted (${n} action${n === 1 ? '' : 's'}).`); if (fStatus(f) === 'Awaiting review') au.stage = 'Response approval'; }
+      toast(n ? 'Response submitted' : 'Nothing new to submit'); break;
+    }
+    case 'approve': case 'return': {
+      const f = finding(S.sel.finding), x = f.actions[+el.dataset.i];
+      if (act === 'return') { const note = (document.getElementById('note-' + el.dataset.i) || {}).value || ''; if (!note.trim()) { toast('Add a reason so the auditee knows what to fix'); return; } x.status = 'rejected'; x.note = note.trim(); toast(x.name + ' returned'); }
+      else { x.status = 'approved'; toast(x.name + ' approved'); }
+      const au = audit(f.audit);
+      if (f.actions.every(y => y.status === 'approved')) {
+        f.closed = true;
+        if (au) { addLog(au, `${f.id} closed. All actions approved.`); if (S.findings.filter(y => y.audit === au.id).every(y => y.closed)) au.stage = 'Ready for closure'; }
+        toast(f.id + ' closed');
+      } else if (au && act === 'return') { addLog(au, `${f.id}: ${x.name.toLowerCase()} returned to auditee.`); au.stage = 'Respond'; }
+      break;
+    }
+    case 'weight': { const cp = S.theme.cps.find(x => x.id === el.dataset.id); cp.w = +el.dataset.v; break; }
+    case 'publish': S.version++; toast(`Version ${S.version} published`); break;
+    case 'schedule': {
+      const site = document.getElementById('nSite').value.trim(), date = document.getElementById('nDate').value;
+      if (!site) { toast('Enter a site to schedule the audit'); return; }
+      if (!date || date < TODAY || date > '2026-11-30') { toast('Pick a date between today and 30 Nov'); return; }
+      S.audits.push({ id: 'AUD-' + (S.nextA++), title: 'Material handling', site, zone: document.getElementById('nZone').value, auditor: document.getElementById('nAud').value, date, stage: 'Scheduled', score: null, results: {}, log: [{ t: tick(), m: 'Added to the November program.' }] });
+      toast('Audit scheduled for ' + fmt(date)); break;
+    }
+  }
+  render();
+});
+
+document.addEventListener('input', e => {
+  const el = e.target.closest('[data-in]'); if (!el) return;
+  const k = el.dataset.in, a = audit('AUD-718986'), c = S.theme.cps[S.mob.idx];
+  if (k === 'sxQ') { const t = el.value.trim().toLowerCase(); document.querySelectorAll('.sx-item').forEach(b => b.hidden = !!t && !b.dataset.name.includes(t)); document.querySelectorAll('.sx-mod').forEach(m => m.hidden = ![...m.querySelectorAll('.sx-item')].some(b => !b.hidden)); return; }
+  if (k === 'sdTxt') { S.ui.sd.scope = el.value; save(); return; }
+  if (cfgInput(k, el)) return;
+  if (k === 'obs') { a.results[c.id].obs = el.value; save(); return; }
+  if (k === 'rc') { finding(S.sel.finding).rootCause = el.value; save(); return; }
+  if (k === 'act') { finding(S.sel.finding).actions[+el.dataset.i].text = el.value; save(); return; }
+});
+document.addEventListener('change', e => {
+  const el = e.target.closest('[data-in]'); if (!el) return;
+  const k = el.dataset.in, a = audit('AUD-718986'), c = S.theme.cps[S.mob.idx];
+  if (k === 'sxFrom' || k === 'sxTo') { S.cfg[k] = el.value; render(); const f = document.querySelector(`[data-in=${k}]`); if (f) f.focus(); return; }
+  if (k === 'sd') { const d = S.ui.sd; d[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value; delete d.err[el.dataset.k]; if (el.dataset.k === 'lead' && d.co === el.value) d.co = ''; const id = el.id, sc = document.querySelector('.dr-b'), top = sc ? sc.scrollTop : 0; render(); const b = document.querySelector('.dr-b'); if (b) b.scrollTop = top; if (id) { const f = document.getElementById(id); if (f) f.focus(); } return; }
+  const cr = cfgChange(k, el); if (cr === false) return; if (cr === true) { render(); return; }
+  if (k === 'ncType') { a.results[c.id].type = el.value; }
+  else if (k === 'fn') { a.results[c.id].fn = el.value; }
+  else if (k === 'pv') { S.preview[el.dataset.id] = el.checked; }
+  else if (k === 'selAudit') { S.sel.audit = el.value; }
+  else if (k === 'zone') { S.ui.zone = el.value; }
+  else return;
+  render();
+});
+window.addEventListener('hashchange', () => { if (location.hash !== '#programs') S.ui.sched = false; render(); });
+document.addEventListener('keydown', e => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t.dataset && t.dataset.act && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) { e.preventDefault(); t.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.ui.sched) { S.ui.sched = false; render(); } });
+render();
+showAuth();
+</script>
+</body>
+</html>
