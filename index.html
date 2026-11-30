@@ -122,7 +122,9 @@ input[type=text],input[type=date],select,textarea{border:1px solid var(--line);b
 textarea{width:100%;resize:vertical;min-height:62px}
 
 /* auditor app */
-.mob{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:start}
+.mob{display:flex;flex-direction:column;align-items:center;gap:24px}
+.mob-below{width:100%;max-width:1040px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media (max-width:900px){.mob-below{grid-template-columns:1fr}}
 .phone{width:350px;height:700px;border:11px solid var(--phone);border-radius:40px;background:var(--surface);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 40px rgba(20,24,60,.18)}
 .p-status{display:flex;justify-content:space-between;padding:9px 18px 6px;font-size:12px;font-weight:700}
 .p-net{display:flex;align-items:center;gap:6px;padding:7px 14px;font-size:12px;font-weight:600;border:0;width:100%;cursor:pointer;text-align:left}
@@ -389,6 +391,29 @@ button.avatar{border:0;cursor:pointer}
 .lg-demo{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;padding:12px 14px;border:1px dashed var(--line);border-radius:8px;font-size:12px;background:var(--surface-2)}
 .lg-legal{margin-top:18px;max-width:400px;text-align:center}
 @media (max-width:860px){.login{grid-template-columns:1fr}.lg-brand{padding:24px}.lg-copy{padding:20px 0 8px}.lg-copy h1{font-size:26px}.lg-points,.lg-foot{display:none}.lg-card{padding:24px}}
+
+/* ===== Workflow states ===== */
+a.btn{text-decoration:none}
+.wf{margin-bottom:16px}
+.wf-meta{display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
+.wf-meta b{color:var(--ink);font-weight:700;margin-left:4px}
+.wf-track{display:flex;min-width:980px}
+.wf-group{display:flex;flex-direction:column;min-width:0}
+.wf-gl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);padding:0 6px 8px;margin:0 8px 16px;border-bottom:3px solid var(--line)}
+.wf-group.done .wf-gl{border-bottom-color:var(--pass);color:var(--pass)}
+.wf-group.cur .wf-gl{border-bottom-color:var(--amber);color:var(--ink)}
+.wf-steps{display:flex;list-style:none;margin:0;padding:0}
+.wf-step{flex:1 1 0;position:relative;text-align:center;padding:0 4px;min-width:0}
+.wf-step::before{content:"";position:absolute;top:14px;right:50%;width:100%;height:2px;background:var(--line);z-index:0}
+.wf-step.first::before{display:none}
+.wf-step.done::before,.wf-step.cur::before{background:var(--pass)}
+.wf-dot{position:relative;z-index:1;width:30px;height:30px;border-radius:50%;margin:0 auto;display:grid;place-items:center;border:2px solid var(--line);background:var(--surface);font-size:12px;font-weight:700;color:var(--ink-2)}
+.wf-step.done .wf-dot{background:var(--pass);border-color:var(--pass);color:#fff}
+.wf-step.cur .wf-dot{border-color:var(--amber);box-shadow:0 0 0 5px var(--amber-soft)}
+.wf-step.cur .wf-dot i{width:10px;height:10px;border-radius:50%;background:var(--amber)}
+.wf-name{display:block;margin-top:9px;font-size:12px;line-height:1.3;color:var(--ink-2)}
+.wf-step.done .wf-name{color:var(--ink)}
+.wf-step.cur .wf-name{color:var(--ink);font-weight:700}
 </style>
 </head>
 <body>
@@ -607,8 +632,17 @@ function vPrograms() {
 
 /* ---------- Audit detail ---------- */
 function rail(a) {
-  const ci = STAGES.findIndex(s => s[1].includes(a.stage));
-  return `<ol class="rail">${STAGES.map((s, i) => `<li class="${a.stage === 'Closed' || i < ci ? 'done' : i === ci ? 'cur' : ''}"><b>${s[0]}</b><span>${s[1].map(x => x === a.stage ? `<strong>${x}</strong>` : x).join(', ')}</span></li>`).join('')}</ol>`;
+  const flat = STAGES.flatMap(s => s[1]), ci = flat.indexOf(a.stage), closed = a.stage === 'Closed';
+  const st = i => closed || i < ci ? 'done' : i === ci ? 'cur' : '';
+  const next = closed ? null : flat[ci + 1];
+  const CHK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg>';
+  let n = 0;
+  const groups = STAGES.map(([ph, steps]) => {
+    const idx = steps.map(() => n++);
+    const gs = idx.every(i => st(i) === 'done') ? 'done' : idx.some(i => st(i) === 'cur') ? 'cur' : '';
+    return `<div class="wf-group ${gs}" style="flex:${steps.length} 1 0"><div class="wf-gl">${ph}</div><ol class="wf-steps">${steps.map((s, k) => { const i = idx[k], c = st(i); return `<li class="wf-step ${c} ${i === 0 ? 'first' : ''}" ${c === 'cur' ? 'aria-current="step"' : ''}><span class="wf-dot">${c === 'done' ? CHK : c === 'cur' ? '<i></i>' : i + 1}</span><span class="wf-name">${s}</span></li>`; }).join('')}</ol></div>`;
+  }).join('');
+  return `<section class="card wf"><div class="card-h"><h2>Workflow</h2><div class="wf-meta"><span>Status <b>${esc(a.stage)}</b></span><span>Step ${closed ? flat.length : ci + 1} of ${flat.length}</span>${next ? `<span>Next <b>${next}</b></span>` : ''}<button class="link" data-act="wfEdit">Edit workflow</button></div></div><div class="card-b scroll" style="padding:18px 12px 20px"><div class="wf-track">${groups}</div></div></section>`;
 }
 function vAudit() {
   const a = audit(S.sel.audit) || S.audits[0];
@@ -699,7 +733,7 @@ function vAuditor() {
     foot = `<button class="btn" data-act="mRestart">Run this audit again</button>`;
   }
   return `
-  <header class="vh"><div><h1>Auditor app</h1><p>The audit on ${a.auditor.split(' ')[0]}’s phone. Start offline, then tap the network bar to sync.</p></div></header>
+  <header class="vh"><div><h1>Auditor app</h1><p>The audit is on a mock auditor’s phone. Start offline, then tap the network bar to sync.</p></div><button class="btn" data-act="mRestart"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg>Reset flow</button></header>
   <div class="mob">
     <div class="phone" role="region" aria-label="Auditor phone">
       <div class="p-status"><span>${String(Math.floor(S.clock / 60)).padStart(2, '0')}:${String(S.clock % 60).padStart(2, '0')}</span><span>ZenithQMS</span><span>64%</span></div>
@@ -707,11 +741,11 @@ function vAuditor() {
       <div class="p-body">${body}</div>
       <div class="p-foot">${foot}</div>
     </div>
-    <div>
+    <div class="mob-below">
       <section class="panel"><h2>Waiting to sync</h2>
         ${m.queue.length ? `<ul class="queue">${m.queue.slice().reverse().map(q => `<li><span class="muted">${q.t}</span><span>${esc(q.m)}</span></li>`).join('')}</ul>` : `<p class="muted">${m.offline ? 'Nothing yet. Each step the auditor takes is queued here.' : 'Queue is empty. Changes now reach the server straight away.'}</p>`}
       </section>
-      <section class="panel" style="margin-top:16px"><h2>What this replaces</h2>
+      <section class="panel"><h2>What this replaces</h2>
         <table><tbody>
           <tr><td class="muted" style="width:45%">Export checklist to Google Sheet, fill offline, import back</td><td>Fill on the phone with no network; sync on reconnect</td></tr>
           <tr><td class="muted">Photos uploaded after returning from site</td><td>Photos taken in the audit, stamped with time and location</td></tr>
@@ -829,8 +863,8 @@ let ruleSeq = 1;
 const R = (when, p, then, a = {}) => Object.assign({ id: 'r' + (ruleSeq++), on: true, when, p, then, role: 'Audit owner', ch: 'In-app and email', field: '', val: '', text: '', hook: HOOKS[0] }, a);
 function linear(sts, role) { const t = []; for (let i = 0; i < sts.length - 1; i++) if (sts[i + 1].c !== 'done' || i === sts.length - 2) t.push(T(sts[i].n, sts[i + 1].n, role)); return t; }
 function cfgSeed() {
-  const auditSt = ST([['Plan', 'open'], ['Program approval', 'open'], ['Scheduled', 'open'], ['Confirmed', 'open'], ['In progress', 'active'], ['Finding approval', 'active'], ['Respond', 'active'], ['Response approval', 'active'], ['Implement', 'active'], ['Ready for closure', 'active'], ['Closed', 'done']]);
-  const auditTr = []; for (let i = 0; i < auditSt.length - 1; i++) auditTr.push(T(auditSt[i].n, auditSt[i + 1].n, ['Program approval', 'Response approval', 'Closed'].includes(auditSt[i + 1].n) ? 'Audit owner' : 'Auditor', '', ['Program approval', 'Closed'].includes(auditSt[i + 1].n)));
+  const auditSt = ST([['Plan', 'open'], ['Program approval', 'open'], ['Scheduled', 'open'], ['Confirmed', 'open'], ['In progress', 'active'], ['Finding approval', 'active'], ['Respond', 'active'], ['Response approval', 'active'], ['Implement', 'active'], ['Implementation approval', 'active'], ['Ready for closure', 'active'], ['Closed', 'done']]);
+  const auditTr = []; for (let i = 0; i < auditSt.length - 1; i++) auditTr.push(T(auditSt[i].n, auditSt[i + 1].n, ['Program approval', 'Response approval', 'Implementation approval', 'Closed'].includes(auditSt[i + 1].n) ? 'Audit owner' : 'Auditor', '', ['Program approval', 'Closed'].includes(auditSt[i + 1].n)));
   auditTr.push(T('Response approval', 'Respond', 'Audit owner'));
   return { sel: 'finding', tab: 'fields', adding: false, newObj: false, device: 'desktop', objects: [
     { id: 'audit', name: 'Audit', std: true, records: 128, version: 6, dirty: false,
@@ -1449,6 +1483,7 @@ document.addEventListener('click', e => {
   const c = S.theme.cps[m.idx];
   if (act.startsWith('lg')) { lgClick(act, el); return; }
   if (act === 'signout') { signOut(); return; }
+  if (act === 'wfEdit') { S.cfg.mode = 'objects'; S.cfg.sel = 'audit'; S.cfg.tab = 'workflow'; go('configure'); return; }
   if (act === 'openSched') { S.ui.sd = sdDefault(); S.ui.sched = true; go('programs'); setTimeout(() => { const f = document.getElementById('sd-site'); if (f) f.focus(); }, 0); return; }
   if (act === 'closeSched') { S.ui.sched = false; render(); return; }
   if (act === 'schedSave') { schedSave(el.dataset.v); render(); if (S.ui.sched) { const f = document.querySelector('.fld.invalid select, .fld.invalid input'); if (f) f.focus(); } return; }
@@ -1496,7 +1531,7 @@ document.addEventListener('click', e => {
       S.findings = S.findings.filter(f => f.audit !== 'AUD-718986');
       S.audits = S.audits.filter(x => x.followOf !== 'AUD-718986');
       Object.assign(m, { screen: 'checkin', idx: 0, offline: true, queue: [], pending: false, result: null });
-      addLog(a, 'Audit restarted for the demo.'); break;
+      addLog(a, 'Audit restarted for the demo.'); toast('Flow reset. Phone is back at check-in, offline.'); break;
     case 'checkResp': { const f = finding(S.sel.finding); S.ui.check = { id: f.id, issues: checkResp(f) }; break; }
     case 'submitResp': {
       const f = finding(S.sel.finding);
